@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "Nocus",
+    "slug": "nocus",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "nocus",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.nocus.app"
+    },
+    "android": {
+      "package": "com.nocus.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#080714"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
