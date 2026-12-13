@@ -76,6 +76,13 @@ export default function App() {
   const sessionUser = sessionData?.user ?? null;
   const sessionToken = sessionData?.session?.token ?? null;
   const [authTimedOut, setAuthTimedOut] = useState(false);
+  const [guestMode, setGuestMode] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("nocus_guest_mode") === "1";
+    } catch {
+      return false;
+    }
+  });
 
   useEffect(() => {
     setAuthTokenGetter(async () => sessionToken);
@@ -1860,6 +1867,8 @@ export default function App() {
   const handleLogout = async () => {
     try {
       await authClient.signOut({});
+      localStorage.removeItem("nocus_guest_mode");
+      setGuestMode(false);
       setSyllabuses([]);
       setCurrentSyllabus(null);
       localStorage.removeItem("activeSyllabusId");
@@ -2688,8 +2697,17 @@ export default function App() {
     );
   }
 
-  if (!user) {
-    return <LandingPage />;
+  if (!user && !guestMode) {
+    return (
+      <LandingPage
+        onEnterGuest={() => {
+          try {
+            localStorage.setItem("nocus_guest_mode", "1");
+          } catch {}
+          setGuestMode(true);
+        }}
+      />
+    );
   }
 
   return (
@@ -3241,6 +3259,12 @@ export default function App() {
                 </div>
               ) : (
                 <button
+                  onClick={() => {
+                    try {
+                      localStorage.removeItem("nocus_guest_mode");
+                    } catch {}
+                    setGuestMode(false);
+                  }}
                   className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--accent)] text-white hover:brightness-110 font-bold text-xs cursor-pointer shadow-md shadow-[var(--accent-glow)] hover:scale-105 active:scale-95 transition-all border-0"
                 >
                   <LogIn className="w-3.5 h-3.5 text-white" />

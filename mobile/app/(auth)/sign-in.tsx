@@ -11,9 +11,11 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { GraduationCap, ArrowRight, Sparkles } from "lucide-react-native";
+import { useRouter } from "expo-router";
 import { authClient } from "../../src/lib/auth-client";
 
 export default function SignInScreen() {
+  const router = useRouter();
   const [mode, setMode] = useState<"sign-in" | "sign-up">("sign-in");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -224,6 +226,15 @@ export default function SignInScreen() {
                     <ArrowRight size={16} color="#FFFFFF" />
                   </>
                 )}
+              </Pressable>
+
+              <Pressable
+                onPress={() => router.replace("/(tabs)")}
+                className="py-2 items-center"
+              >
+                <Text className="text-xs font-semibold text-indigo-400">
+                  Continue without signing in →
+                </Text>
               </Pressable>
             </View>
           </View>

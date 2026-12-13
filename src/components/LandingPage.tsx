@@ -32,7 +32,7 @@ import {
 import TiltedGridHero from "./ui/tilted-grid-hero";
 import { SCHOLAR_IMAGES } from "./ui/tilted-grid-hero-demo";
 
-export default function LandingPage() {
+export default function LandingPage({ onEnterGuest }: { onEnterGuest?: () => void }) {
   const [authMode, setAuthMode] = useState<"sign-in" | "sign-up">("sign-in");
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -255,6 +255,17 @@ export default function LandingPage() {
           </nav>
 
           <div className="flex items-center gap-3">
+            {onEnterGuest && (
+              <motion.button
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: MOTION_CONFIG.tapScale }}
+                transition={{ duration: 0.15 }}
+                onClick={onEnterGuest}
+                className="px-3.5 py-2 bg-white/5 hover:bg-white/10 border border-white/15 text-slate-200 text-xs font-bold rounded-xl cursor-pointer"
+              >
+                Open App
+              </motion.button>
+            )}
             <motion.button
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: MOTION_CONFIG.tapScale }}
@@ -312,19 +323,32 @@ export default function LandingPage() {
               Nocus turns complex curriculum PDFs into structured chapter checklists, keeps you disciplined with daily streaks and Pomodoro focus timers, and organizes all your study docs in one sleek space.
             </motion.p>
 
-            {/* Explore Features CTA */}
+            {/* Open Workspace & Explore Features CTA */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3, duration: 0.5, ease: MOTION_CONFIG.ease }}
               className="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5"
             >
+              {onEnterGuest && (
+                <motion.button
+                  onClick={onEnterGuest}
+                  whileHover={{ scale: 1.03, y: MOTION_CONFIG.hoverLiftY }}
+                  whileTap={{ scale: MOTION_CONFIG.tapScale }}
+                  transition={{ duration: 0.15 }}
+                  className="w-full sm:w-auto px-7 py-3.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-sm font-bold rounded-2xl shadow-xl shadow-indigo-600/30 cursor-pointer flex items-center justify-center gap-2"
+                >
+                  <GraduationCap className="w-4 h-4 text-white" />
+                  <span>Open Workspace Free</span>
+                  <ArrowRight className="w-4 h-4" />
+                </motion.button>
+              )}
               <motion.a
                 href="#features"
                 whileHover={{ scale: 1.03, y: MOTION_CONFIG.hoverLiftY }}
                 whileTap={{ scale: MOTION_CONFIG.tapScale }}
                 transition={{ duration: 0.15 }}
-                className="w-full sm:w-auto px-7 py-3.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-sm font-bold rounded-2xl shadow-xl shadow-indigo-600/30 cursor-pointer flex items-center justify-center gap-2"
+                className="w-full sm:w-auto px-7 py-3.5 bg-white/5 hover:bg-white/10 border border-white/15 text-white text-sm font-bold rounded-2xl cursor-pointer flex items-center justify-center gap-2"
               >
                 <Sparkles className="w-4 h-4 text-amber-300" />
                 <span>Explore Features</span>

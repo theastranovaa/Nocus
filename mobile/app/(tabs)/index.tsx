@@ -98,11 +98,10 @@ export default function DashboardScreen() {
     subjectName: string;
     units: { name: string; topics: { name: string }[] }[];
   }) => {
-    if (!user?.id) return;
     const now = Date.now();
     const newSyllabus: Syllabus = {
       id: `syl_${now}`,
-      userId: user.id,
+      userId: user?.id ?? "guest",
       subjectName: parsed.subjectName || "Untitled Course",
       createdAt: new Date().toISOString(),
       dailyTarget: 4,
@@ -124,7 +123,7 @@ export default function DashboardScreen() {
   };
 
   const handleParseSyllabus = async () => {
-    if (!rawText.trim() || !user?.id) return;
+    if (!rawText.trim()) return;
     setParseError(null);
     setParsing(true);
     try {
@@ -140,7 +139,6 @@ export default function DashboardScreen() {
   };
 
   const handlePickPdf = async () => {
-    if (!user?.id) return;
     setParseError(null);
     const res = await DocumentPicker.getDocumentAsync({
       type: "application/pdf",
@@ -167,7 +165,6 @@ export default function DashboardScreen() {
   };
 
   const handlePickImage = async () => {
-    if (!user?.id) return;
     setParseError(null);
     const res = await DocumentPicker.getDocumentAsync({
       type: ["image/png", "image/jpeg"],

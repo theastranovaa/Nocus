@@ -39,6 +39,7 @@ android/*.iml
 android/app/*.iml
 mobile/.expo/
 mobile/dist/
+mobile/.expo-web-test/
 
 # Cloudflare / Deployment cache
 .wrangler/
