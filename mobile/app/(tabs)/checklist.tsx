@@ -11,16 +11,22 @@ import {
   FileText,
   FolderOpen,
   X,
+  Calendar,
 } from "lucide-react-native";
 import { useSyllabuses } from "../../src/context/SyllabusContext";
+import { ObsidianBackdrop } from "../../src/components/ObsidianBackdrop";
 
 export default function ChecklistScreen() {
-  const { activeSyllabus, toggleTopic, toggleBookmark, updateTopicNotes } = useSyllabuses();
+  const { activeSyllabus, toggleTopic, toggleBookmark, updateTopicNotes, setTopicTargetDate } =
+    useSyllabuses();
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<"all" | "remaining" | "completed">("all");
+  const [filter, setFilter] = useState<"all" | "remaining" | "completed" | "starred">("all");
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
-  const [editing, setEditing] = useState<{ unitId: string; topicId: string; title: string } | null>(null);
+  const [editing, setEditing] = useState<{ unitId: string; topicId: string; title: string } | null>(
+    null,
+  );
   const [noteDraft, setNoteDraft] = useState("");
+  const [dateDraft, setDateDraft] = useState("");
 
   const filteredUnits = useMemo(() => {
     if (!activeSyllabus) return [];
@@ -33,7 +39,13 @@ export default function ChecklistScreen() {
             t.name.toLowerCase().includes(q) ||
             (t.notes && t.notes.toLowerCase().includes(q));
           const matchesFilter =
-            filter === "all" ? true : filter === "completed" ? t.completed : !t.completed;
+            filter === "all"
+              ? true
+              : filter === "completed"
+                ? t.completed
+                : filter === "starred"
+                  ? !!t.bookmarked
+                  : !t.completed;
           return matchesQuery && matchesFilter;
         });
         return { ...u, topics };
@@ -43,10 +55,15 @@ export default function ChecklistScreen() {
 
   if (!activeSyllabus) {
     return (
-      <SafeAreaView className="flex-1 bg-bg items-center justify-center px-6" edges={["top"]}>
-        <FolderOpen size={36} color="#8481A8" />
-        <Text className="text-ink font-bold text-base mt-3">No Active Syllabus</Text>
-        <Text className="text-muted text-xs text-center mt-1">
+      <SafeAreaView
+        className="flex-1 bg-[#0A0A0C] items-center justify-center px-6"
+        style={{ flex: 1, backgroundColor: "#0A0A0C" }}
+        edges={["top"]}
+      >
+        <ObsidianBackdrop />
+        <FolderOpen size={36} color="#E5C17B" />
+        <Text className="text-white font-bold text-base mt-3">No Active Syllabus</Text>
+        <Text className="text-white/55 text-xs text-center mt-1">
           Select or add a course on the Dashboard tab to view your topic checklist.
         </Text>
       </SafeAreaView>
@@ -54,48 +71,58 @@ export default function ChecklistScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-bg" edges={["top"]}>
-      <View className="px-5 pt-4 pb-3 border-b border-hairline gap-3">
+    <SafeAreaView
+      className="flex-1 bg-[#0A0A0C]"
+      style={{ flex: 1, backgroundColor: "#0A0A0C" }}
+      edges={["top"]}
+    >
+      <ObsidianBackdrop />
+
+      <View className="px-5 pt-4 pb-3 border-b border-white/10 gap-3">
         <View>
-          <Text className="text-xl font-black text-ink tracking-tight" numberOfLines={1}>
+          <Text className="text-xl font-black text-white tracking-tight" numberOfLines={1}>
             {activeSyllabus.subjectName}
           </Text>
-          <Text className="text-xs text-muted mt-0.5">
-            Tap any topic to mark complete or attach study notes
+          <Text className="text-xs text-white/55 mt-0.5">
+            Tap any topic to mark complete, attach notes, or set a target date
           </Text>
         </View>
 
         {/* Search Input */}
-        <View className="flex-row items-center bg-surface border border-hairline rounded-2xl px-3.5 py-2.5 gap-2.5">
-          <Search size={16} color="#8481A8" />
+        <View className="flex-row items-center bg-[#121216] border border-white/15 rounded-2xl px-3.5 py-2.5 gap-2.5">
+          <Search size={16} color="#E5C17B" />
           <TextInput
             value={query}
             onChangeText={setQuery}
             placeholder="Search topics or notes..."
-            placeholderTextColor="#8481A8"
-            className="flex-1 text-ink text-sm"
+            placeholderTextColor="rgba(255,255,255,0.42)"
+            className="flex-1 text-white text-sm"
           />
           {query.length > 0 && (
             <Pressable onPress={() => setQuery("")}>
-              <X size={16} color="#8481A8" />
+              <X size={16} color="rgba(255,255,255,0.55)" />
             </Pressable>
           )}
         </View>
 
         {/* Filter Pills */}
         <View className="flex-row gap-2">
-          {(["all", "remaining", "completed"] as const).map((tab) => {
+          {(["all", "remaining", "completed", "starred"] as const).map((tab) => {
             const active = filter === tab;
             return (
               <Pressable
                 key={tab}
                 onPress={() => setFilter(tab)}
                 className={`px-3.5 py-1.5 rounded-full border ${
-                  active ? "bg-primary border-primary" : "bg-surface border-hairline"
+                  active
+                    ? "bg-[#E5C17B] border-[#E5C17B]"
+                    : "bg-[#121216] border-white/15"
                 }`}
               >
                 <Text
-                  className={`text-xs font-bold capitalize ${active ? "text-white" : "text-muted"}`}
+                  className={`text-xs font-extrabold capitalize ${
+                    active ? "text-[#0A0A0C]" : "text-white/60"
+                  }`}
                 >
                   {tab}
                 </Text>
@@ -108,7 +135,7 @@ export default function ChecklistScreen() {
       <ScrollView className="flex-1" contentContainerClassName="px-5 py-4 gap-4 pb-12">
         {filteredUnits.length === 0 ? (
           <View className="py-12 items-center">
-            <Text className="text-muted text-sm font-medium">No matching topics found.</Text>
+            <Text className="text-white/55 text-sm font-medium">No matching topics found.</Text>
           </View>
         ) : (
           filteredUnits.map((unit) => {
@@ -119,35 +146,35 @@ export default function ChecklistScreen() {
             return (
               <View
                 key={unit.id}
-                className="bg-surface border border-hairline rounded-3xl overflow-hidden"
+                className="bg-[#121216]/90 border border-white/15 rounded-3xl overflow-hidden"
               >
                 <Pressable
                   onPress={() => setCollapsed((p) => ({ ...p, [unit.id]: !p[unit.id] }))}
-                  className="p-4 flex-row items-center justify-between gap-3 bg-card/50"
+                  className="p-4 flex-row items-center justify-between gap-3 bg-[#16161C]/70"
                 >
                   <View className="flex-row items-center gap-2.5 flex-1">
                     {isCollapsed ? (
-                      <ChevronRight size={18} color="#818CF8" />
+                      <ChevronRight size={18} color="#E5C17B" />
                     ) : (
-                      <ChevronDown size={18} color="#818CF8" />
+                      <ChevronDown size={18} color="#E5C17B" />
                     )}
-                    <Text className="text-sm font-bold text-ink flex-1" numberOfLines={2}>
+                    <Text className="text-sm font-bold text-white flex-1" numberOfLines={2}>
                       {unit.name}
                     </Text>
                   </View>
-                  <View className="px-2.5 py-1 rounded-full bg-primary-soft border border-primary/30">
-                    <Text className="text-[11px] font-bold text-indigo-300">
+                  <View className="px-2.5 py-1 rounded-full bg-[#E5C17B]/15 border border-[#E5C17B]/35">
+                    <Text className="text-[11px] font-extrabold text-[#E5C17B]">
                       {doneCount}/{unit.topics.length} · {pct}%
                     </Text>
                   </View>
                 </Pressable>
 
                 {!isCollapsed && (
-                  <View className="divide-y divide-hairline">
+                  <View>
                     {unit.topics.map((topic) => (
                       <View
                         key={topic.id}
-                        className="px-4 py-3.5 flex-row items-start gap-3 border-t border-hairline-soft"
+                        className="px-4 py-3.5 flex-row items-start gap-3 border-t border-white/10"
                       >
                         <Pressable
                           onPress={() => {
@@ -156,11 +183,11 @@ export default function ChecklistScreen() {
                           }}
                           className={`w-6 h-6 rounded-lg items-center justify-center mt-0.5 border ${
                             topic.completed
-                              ? "bg-status-complete border-status-complete"
-                              : "bg-card border-hairline"
+                              ? "bg-[#E5C17B] border-[#E5C17B]"
+                              : "bg-[#16161C] border-white/20"
                           }`}
                         >
-                          {topic.completed && <Check size={14} color="#080714" strokeWidth={3} />}
+                          {topic.completed && <Check size={14} color="#0A0A0C" strokeWidth={3} />}
                         </Pressable>
 
                         <Pressable
@@ -172,13 +199,21 @@ export default function ChecklistScreen() {
                         >
                           <Text
                             className={`text-sm font-medium leading-5 ${
-                              topic.completed ? "line-through text-muted-soft" : "text-body-strong"
+                              topic.completed ? "line-through text-white/40" : "text-white"
                             }`}
                           >
                             {topic.name}
                           </Text>
+                          {!!topic.targetDate && (
+                            <View className="flex-row items-center gap-1 mt-1">
+                              <Calendar size={11} color="#E5C17B" />
+                              <Text className="text-[11px] font-semibold text-[#E5C17B]">
+                                {topic.targetDate}
+                              </Text>
+                            </View>
+                          )}
                           {!!topic.notes && (
-                            <Text className="text-xs text-muted mt-1" numberOfLines={2}>
+                            <Text className="text-xs text-white/55 mt-1" numberOfLines={2}>
                               {topic.notes}
                             </Text>
                           )}
@@ -189,19 +224,26 @@ export default function ChecklistScreen() {
                             onPress={() => {
                               setEditing({ unitId: unit.id, topicId: topic.id, title: topic.name });
                               setNoteDraft(topic.notes || "");
+                              setDateDraft(topic.targetDate || "");
                             }}
-                            className="p-1.5 rounded-lg bg-card"
+                            className="p-1.5 rounded-lg bg-[#16161C] border border-white/10"
                           >
-                            <FileText size={14} color={topic.notes ? "#818CF8" : "#8481A8"} />
+                            <FileText
+                              size={14}
+                              color={topic.notes || topic.targetDate ? "#E5C17B" : "rgba(255,255,255,0.5)"}
+                            />
                           </Pressable>
                           <Pressable
-                            onPress={() => toggleBookmark(unit.id, topic.id)}
-                            className="p-1.5 rounded-lg bg-card"
+                            onPress={() => {
+                              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+                              toggleBookmark(unit.id, topic.id);
+                            }}
+                            className="p-1.5 rounded-lg bg-[#16161C] border border-white/10"
                           >
                             <Star
                               size={14}
-                              color={topic.bookmarked ? "#FBBF24" : "#8481A8"}
-                              fill={topic.bookmarked ? "#FBBF24" : "transparent"}
+                              color={topic.bookmarked ? "#E5C17B" : "rgba(255,255,255,0.5)"}
+                              fill={topic.bookmarked ? "#E5C17B" : "transparent"}
                             />
                           </Pressable>
                         </View>
@@ -215,37 +257,62 @@ export default function ChecklistScreen() {
         )}
       </ScrollView>
 
-      {/* Topic Note Editor Modal */}
+      {/* Topic Note & Deadline Editor Modal */}
       <Modal visible={!!editing} animationType="slide" transparent>
-        <View className="flex-1 bg-black/70 justify-end">
-          <View className="bg-surface border-t border-hairline rounded-t-3xl p-6 gap-4">
+        <View className="flex-1 bg-black/75 justify-end">
+          <View className="bg-[#121216] border-t border-white/15 rounded-t-3xl p-6 gap-4">
             <View className="flex-row items-center justify-between">
-              <Text className="text-base font-bold text-ink flex-1 pr-3" numberOfLines={1}>
+              <Text className="text-base font-bold text-white flex-1 pr-3" numberOfLines={1}>
                 {editing?.title}
               </Text>
               <Pressable onPress={() => setEditing(null)}>
-                <X size={20} color="#A3A1C9" />
+                <X size={20} color="rgba(255,255,255,0.6)" />
               </Pressable>
             </View>
-            <TextInput
-              value={noteDraft}
-              onChangeText={setNoteDraft}
-              multiline
-              textAlignVertical="top"
-              placeholder="Write key formulas, revision reminders, or page numbers..."
-              placeholderTextColor="#8481A8"
-              className="bg-card border border-hairline rounded-2xl p-4 text-ink text-sm h-36"
-            />
+
+            <View className="gap-1.5">
+              <Text className="text-[11px] font-bold uppercase tracking-wider text-[#E5C17B]">
+                Target Date (Optional)
+              </Text>
+              <TextInput
+                value={dateDraft}
+                onChangeText={setDateDraft}
+                placeholder="YYYY-MM-DD (e.g. 2026-12-28)"
+                placeholderTextColor="rgba(255,255,255,0.4)"
+                className="bg-[#16161C] border border-white/15 rounded-2xl px-4 py-2.5 text-white text-sm"
+              />
+            </View>
+
+            <View className="gap-1.5">
+              <Text className="text-[11px] font-bold uppercase tracking-wider text-[#E5C17B]">
+                Study Notes
+              </Text>
+              <TextInput
+                value={noteDraft}
+                onChangeText={setNoteDraft}
+                multiline
+                textAlignVertical="top"
+                placeholder="Write key formulas, revision reminders, or page numbers..."
+                placeholderTextColor="rgba(255,255,255,0.4)"
+                className="bg-[#16161C] border border-white/15 rounded-2xl p-4 text-white text-sm h-32"
+              />
+            </View>
+
             <Pressable
               onPress={async () => {
                 if (editing) {
                   await updateTopicNotes(editing.unitId, editing.topicId, noteDraft);
+                  await setTopicTargetDate(
+                    editing.unitId,
+                    editing.topicId,
+                    dateDraft.trim() || undefined,
+                  );
                   setEditing(null);
                 }
               }}
-              className="bg-primary rounded-2xl py-3.5 items-center"
+              className="bg-[#E5C17B] rounded-2xl py-3.5 items-center"
             >
-              <Text className="text-white font-bold text-sm">Save Note</Text>
+              <Text className="text-[#0A0A0C] font-extrabold text-sm">Save Changes</Text>
             </Pressable>
           </View>
         </View>

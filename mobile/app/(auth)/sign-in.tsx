@@ -13,6 +13,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { GraduationCap, ArrowRight, Sparkles } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { authClient } from "../../src/lib/auth-client";
+import { ObsidianBackdrop } from "../../src/components/ObsidianBackdrop";
 
 export default function SignInScreen() {
   const router = useRouter();
@@ -81,7 +82,11 @@ export default function SignInScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-bg" style={{ flex: 1, backgroundColor: "#080714" }}>
+    <SafeAreaView
+      className="flex-1 bg-[#0A0A0C]"
+      style={{ flex: 1, backgroundColor: "#0A0A0C" }}
+    >
+      <ObsidianBackdrop />
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         className="flex-1"
@@ -92,38 +97,38 @@ export default function SignInScreen() {
         >
           {/* Brand Header */}
           <View className="items-center mb-8">
-            <View className="w-14 h-14 rounded-2xl bg-primary-soft border border-primary/40 items-center justify-center mb-3">
-              <GraduationCap size={28} color="#818CF8" />
+            <View className="w-14 h-14 rounded-2xl bg-[#E5C17B]/15 border border-[#E5C17B]/40 items-center justify-center mb-3">
+              <GraduationCap size={28} color="#E5C17B" />
             </View>
-            <View className="flex-row items-center gap-1.5 px-3 py-1 rounded-full bg-primary-soft/80 border border-primary/30 mb-3">
-              <Sparkles size={12} color="#A5B4FC" />
-              <Text className="text-[10px] font-extrabold uppercase tracking-widest text-indigo-300">
+            <View className="flex-row items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5C17B]/15 border border-[#E5C17B]/35 mb-3">
+              <Sparkles size={12} color="#E5C17B" />
+              <Text className="text-[10px] font-extrabold uppercase tracking-widest text-[#E5C17B]">
                 Nocus Study Workspace
               </Text>
             </View>
-            <Text className="text-3xl font-black text-ink tracking-tight text-center">
+            <Text className="text-3xl font-black text-white tracking-tight text-center">
               Master your syllabus.
             </Text>
-            <Text className="text-sm text-body text-center mt-1.5 max-w-xs">
+            <Text className="text-sm text-white/60 text-center mt-1.5 max-w-xs">
               Sign in with Better Auth to sync your courses, checklists, and study streaks across web & mobile.
             </Text>
           </View>
 
           {/* Auth Card */}
-          <View className="bg-surface border border-hairline rounded-3xl p-6">
-            <View className="flex-row bg-card border border-hairline rounded-2xl p-1 mb-5">
+          <View className="bg-[#121216]/90 border border-white/15 rounded-3xl p-6">
+            <View className="flex-row bg-[#16161C] border border-white/10 rounded-2xl p-1 mb-5">
               <Pressable
                 onPress={() => {
                   setMode("sign-in");
                   setError(null);
                 }}
                 className={`flex-1 py-2.5 rounded-xl items-center ${
-                  mode === "sign-in" ? "bg-primary" : ""
+                  mode === "sign-in" ? "bg-[#E5C17B]" : ""
                 }`}
               >
                 <Text
-                  className={`text-xs font-bold ${
-                    mode === "sign-in" ? "text-white" : "text-muted"
+                  className={`text-xs font-extrabold ${
+                    mode === "sign-in" ? "text-[#0A0A0C]" : "text-white/55"
                   }`}
                 >
                   Sign In
@@ -135,12 +140,12 @@ export default function SignInScreen() {
                   setError(null);
                 }}
                 className={`flex-1 py-2.5 rounded-xl items-center ${
-                  mode === "sign-up" ? "bg-primary" : ""
+                  mode === "sign-up" ? "bg-[#E5C17B]" : ""
                 }`}
               >
                 <Text
-                  className={`text-xs font-bold ${
-                    mode === "sign-up" ? "text-white" : "text-muted"
+                  className={`text-xs font-extrabold ${
+                    mode === "sign-up" ? "text-[#0A0A0C]" : "text-white/55"
                   }`}
                 >
                   Create Account
@@ -149,8 +154,8 @@ export default function SignInScreen() {
             </View>
 
             {error && (
-              <View className="bg-status-overdue/15 border border-status-overdue/30 rounded-xl px-3.5 py-2.5 mb-4">
-                <Text className="text-status-overdue text-xs font-medium">{error}</Text>
+              <View className="bg-[#D97706]/15 border border-[#E5C17B]/35 rounded-xl px-3.5 py-2.5 mb-4">
+                <Text className="text-[#F3D59B] text-xs font-medium">{error}</Text>
               </View>
             )}
 
@@ -158,72 +163,72 @@ export default function SignInScreen() {
               <Pressable
                 onPress={onGooglePress}
                 disabled={googleLoading || loading}
-                className="bg-card border border-hairline rounded-2xl py-3.5 items-center justify-center"
+                className="bg-[#16161C] border border-white/15 rounded-2xl py-3.5 items-center justify-center"
               >
                 {googleLoading ? (
-                  <ActivityIndicator color="#fff" />
+                  <ActivityIndicator color="#E5C17B" />
                 ) : (
-                  <Text className="text-body-strong font-bold text-sm">Continue with Google</Text>
+                  <Text className="text-white font-bold text-sm">Continue with Google</Text>
                 )}
               </Pressable>
 
               <View className="flex-row items-center gap-3">
-                <View className="flex-1 h-[1px] bg-hairline" />
-                <Text className="text-muted-soft text-xs font-medium">or</Text>
-                <View className="flex-1 h-[1px] bg-hairline" />
+                <View className="flex-1 h-[1px] bg-white/10" />
+                <Text className="text-white/40 text-xs font-medium">or</Text>
+                <View className="flex-1 h-[1px] bg-white/10" />
               </View>
 
               {mode === "sign-up" && (
                 <View className="gap-1.5">
-                  <Text className="text-xs font-semibold text-body-strong">Full Name</Text>
+                  <Text className="text-xs font-semibold text-white/80">Full Name</Text>
                   <TextInput
                     value={name}
                     onChangeText={setName}
                     placeholder="Aarav Sharma"
-                    placeholderTextColor="#8481A8"
-                    className="bg-card border border-hairline rounded-2xl px-4 py-3.5 text-ink text-sm"
+                    placeholderTextColor="rgba(255,255,255,0.4)"
+                    className="bg-[#16161C] border border-white/15 rounded-2xl px-4 py-3.5 text-white text-sm"
                   />
                 </View>
               )}
 
               <View className="gap-1.5">
-                <Text className="text-xs font-semibold text-body-strong">Email address</Text>
+                <Text className="text-xs font-semibold text-white/80">Email address</Text>
                 <TextInput
                   value={email}
                   onChangeText={setEmail}
                   autoCapitalize="none"
                   keyboardType="email-address"
                   placeholder="student@university.edu"
-                  placeholderTextColor="#8481A8"
-                  className="bg-card border border-hairline rounded-2xl px-4 py-3.5 text-ink text-sm"
+                  placeholderTextColor="rgba(255,255,255,0.4)"
+                  className="bg-[#16161C] border border-white/15 rounded-2xl px-4 py-3.5 text-white text-sm"
                 />
               </View>
 
               <View className="gap-1.5">
-                <Text className="text-xs font-semibold text-body-strong">Password</Text>
+                <Text className="text-xs font-semibold text-white/80">Password</Text>
                 <TextInput
                   value={password}
                   onChangeText={setPassword}
                   secureTextEntry
                   placeholder="••••••••"
-                  placeholderTextColor="#8481A8"
-                  className="bg-card border border-hairline rounded-2xl px-4 py-3.5 text-ink text-sm"
+                  placeholderTextColor="rgba(255,255,255,0.4)"
+                  className="bg-[#16161C] border border-white/15 rounded-2xl px-4 py-3.5 text-white text-sm"
                 />
               </View>
 
               <Pressable
                 onPress={onSubmit}
                 disabled={loading}
-                className="bg-primary rounded-2xl py-3.5 items-center justify-center flex-row gap-2 mt-1"
+                className="bg-[#E5C17B] rounded-2xl py-3.5 items-center justify-center flex-row gap-2 mt-1"
               >
                 {loading ? (
-                  <ActivityIndicator color="#fff" />
+                  <ActivityIndicator color="#0A0A0C" />
                 ) : (
                   <>
-                    <Text className="text-white font-bold text-sm">
+                    <Text className="text-[#0A0A0C] font-extrabold text-sm">
                       {mode === "sign-in" ? "Sign In" : "Create Account"}
                     </Text>
-                    <ArrowRight size={16} color="#FFFFFF" />
+                    <ArrowRight size={16} color="#0A0A0C" />
                   </>
                 )}
               </Pressable>
@@ -232,7 +237,7 @@ export default function SignInScreen() {
                 onPress={() => router.replace("/(tabs)")}
                 className="py-2 items-center"
               >
-                <Text className="text-xs font-semibold text-indigo-400">
+                <Text className="text-xs font-semibold text-[#E5C17B]">
                   Continue without signing in →
                 </Text>
               </Pressable>

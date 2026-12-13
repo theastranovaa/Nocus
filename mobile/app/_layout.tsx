@@ -7,7 +7,7 @@ import { SyllabusProvider } from "../src/context/SyllabusContext";
 
 export default function RootLayout() {
   return (
-    <SafeAreaProvider style={{ flex: 1, backgroundColor: "#070913" }}>
+    <SafeAreaProvider style={{ flex: 1, backgroundColor: "#0A0A0C" }}>
       <SyllabusProvider>
         <StatusBar style="light" />
         <Slot />

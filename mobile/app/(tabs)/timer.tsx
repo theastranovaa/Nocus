@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { View, Text, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
-import { Play, Pause, RotateCcw, Timer as TimerIcon } from "lucide-react-native";
+import { Play, Pause, RotateCcw, Timer as TimerIcon, Flame } from "lucide-react-native";
+import { ObsidianBackdrop } from "../../src/components/ObsidianBackdrop";
 
 const PRESETS = [
   { label: "Pomodoro", minutes: 25 },
@@ -14,6 +15,7 @@ export default function FocusTimerScreen() {
   const [selectedMinutes, setSelectedMinutes] = useState(25);
   const [secondsLeft, setSecondsLeft] = useState(25 * 60);
   const [running, setRunning] = useState(false);
+  const [sessionsDone, setSessionsDone] = useState(0);
 
   useEffect(() => {
     if (!running) return;
@@ -21,6 +23,7 @@ export default function FocusTimerScreen() {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
           setRunning(false);
+          setSessionsDone((s) => s + 1);
           Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
           return 0;
         }
@@ -40,24 +43,38 @@ export default function FocusTimerScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-bg px-5 pt-6 justify-between pb-10" edges={["top"]}>
+    <SafeAreaView
+      className="flex-1 bg-[#0A0A0C] px-5 pt-6 justify-between pb-10"
+      style={{ flex: 1, backgroundColor: "#0A0A0C" }}
+      edges={["top"]}
+    >
+      <ObsidianBackdrop />
+
       <View className="items-center gap-2">
-        <View className="flex-row items-center gap-1.5 px-3 py-1 rounded-full bg-primary-soft border border-primary/30">
-          <TimerIcon size={12} color="#A5B4FC" />
-          <Text className="text-[10px] font-extrabold uppercase tracking-widest text-indigo-300">
+        <View className="flex-row items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5C17B]/15 border border-[#E5C17B]/35">
+          <TimerIcon size={12} color="#E5C17B" />
+          <Text className="text-[10px] font-extrabold uppercase tracking-widest text-[#E5C17B]">
             Deep Work Timer
           </Text>
         </View>
-        <Text className="text-xl font-black text-ink">Stay in Flow State</Text>
+        <Text className="text-xl font-black text-white">Stay in Flow State</Text>
+        {sessionsDone > 0 && (
+          <View className="flex-row items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10">
+            <Flame size={11} color="#E5C17B" />
+            <Text className="text-[11px] font-bold text-[#E5C17B]">
+              {sessionsDone} {sessionsDone === 1 ? "session" : "sessions"} completed today
+            </Text>
+          </View>
+        )}
       </View>
 
       {/* Timer Dial */}
       <View className="items-center justify-center">
-        <View className="w-64 h-64 rounded-full bg-surface border-4 border-primary/40 items-center justify-center">
-          <Text className="text-6xl font-black text-ink tracking-tight">
+        <View className="w-64 h-64 rounded-full bg-[#121216]/90 border-4 border-[#E5C17B]/60 items-center justify-center">
+          <Text className="text-6xl font-black text-white tracking-tight">
             {mins}:{secs}
           </Text>
-          <Text className="text-xs font-semibold text-muted mt-2">
+          <Text className="text-xs font-semibold text-[#E5C17B]/85 mt-2">
             {running ? "Focus session active" : "Ready when you are"}
           </Text>
         </View>
@@ -73,10 +90,14 @@ export default function FocusTimerScreen() {
                 key={p.label}
                 onPress={() => selectPreset(p.minutes)}
                 className={`px-4 py-2 rounded-full border ${
-                  active ? "bg-primary border-primary" : "bg-surface border-hairline"
+                  active ? "bg-[#E5C17B] border-[#E5C17B]" : "bg-[#121216] border-white/15"
                 }`}
               >
-                <Text className={`text-xs font-bold ${active ? "text-white" : "text-muted"}`}>
+                <Text
+                  className={`text-xs font-extrabold ${
+                    active ? "text-[#0A0A0C]" : "text-white/65"
+                  }`}
+                >
                   {p.label} ({p.minutes}m)
                 </Text>
               </Pressable>
@@ -90,17 +111,19 @@ export default function FocusTimerScreen() {
               Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
               setRunning((r) => !r);
             }}
-            className="flex-1 bg-primary rounded-2xl py-4 flex-row items-center justify-center gap-2"
+            className="flex-1 bg-[#E5C17B] rounded-2xl py-4 flex-row items-center justify-center gap-2"
           >
-            {running ? <Pause size={18} color="#fff" /> : <Play size={18} color="#fff" />}
-            <Text className="text-white font-bold text-sm">{running ? "Pause" : "Start Focus"}</Text>
+            {running ? <Pause size={18} color="#0A0A0C" /> : <Play size={18} color="#0A0A0C" />}
+            <Text className="text-[#0A0A0C] font-extrabold text-sm">
+              {running ? "Pause" : "Start Focus"}
+            </Text>
           </Pressable>
 
           <Pressable
             onPress={() => selectPreset(selectedMinutes)}
-            className="w-14 h-14 bg-surface border border-hairline rounded-2xl items-center justify-center"
+            className="px-5 py-4 rounded-2xl bg-[#121216] border border-white/15 items-center justify-center"
           >
-            <RotateCcw size={18} color="#A3A1C9" />
+            <RotateCcw size={18} color="#E5C17B" />
           </Pressable>
         </View>
       </View>

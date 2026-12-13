@@ -33,6 +33,10 @@ import {
   RefreshCw,
   Flame,
   LogIn,
+  Search,
+  Star,
+  FolderArchive,
+  Timer,
 } from "lucide-react-native";
 import { authClient } from "../../src/lib/auth-client";
 import { useSyllabuses } from "../../src/context/SyllabusContext";
@@ -42,6 +46,8 @@ import {
   scanSyllabusImages,
 } from "../../src/lib/api";
 import type { Syllabus } from "@shared/types";
+import { ObsidianBackdrop } from "../../src/components/ObsidianBackdrop";
+import { UniversalSearchModal } from "../../src/components/UniversalSearchModal";
 
 const QUOTES = [
   { quote: "Success is the sum of small efforts, repeated day in and day out.", author: "Robert Collier" },
@@ -68,6 +74,7 @@ export default function DashboardScreen() {
 
   const [now, setNow] = useState(() => new Date());
   const [quoteIdx, setQuoteIdx] = useState(0);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [subjectModalOpen, setSubjectModalOpen] = useState(false);
   const [addModalOpen, setAddModalOpen] = useState(false);
   const [uploadMode, setUploadMode] = useState<"pdf" | "image" | "text">("pdf");
@@ -96,6 +103,12 @@ export default function DashboardScreen() {
     [now],
   );
 
+  const daysUntilExam = useMemo(() => {
+    if (!activeSyllabus?.examDate) return null;
+    const diff = new Date(activeSyllabus.examDate).getTime() - new Date().setHours(0, 0, 0, 0);
+    return Math.ceil(diff / (1000 * 60 * 60 * 24));
+  }, [activeSyllabus?.examDate]);
+
   const stats = useMemo(() => {
     if (!activeSyllabus) {
       return {
@@ -103,6 +116,7 @@ export default function DashboardScreen() {
         completed: 0,
         inProgress: 0,
         remaining: 0,
+        bookmarked: 0,
         pct: 0,
         nextTask: null as { unitId: string; unitName: string; topicId: string; topicName: string; targetDate?: string } | null,
       };
@@ -110,12 +124,14 @@ export default function DashboardScreen() {
     let total = 0;
     let completed = 0;
     let inProgress = 0;
+    let bookmarked = 0;
     let nextTask: { unitId: string; unitName: string; topicId: string; topicName: string; targetDate?: string } | null = null;
 
     for (const unit of activeSyllabus.units) {
       const unitHasDone = unit.topics.some((t) => t.completed);
       for (const topic of unit.topics) {
         total++;
+        if (topic.bookmarked) bookmarked++;
         if (topic.completed) {
           completed++;
         } else {
@@ -133,7 +149,7 @@ export default function DashboardScreen() {
       }
     }
     const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
-    return { total, completed, inProgress, remaining: total - completed, pct, nextTask };
+    return { total, completed, inProgress, remaining: total - completed, bookmarked, pct, nextTask };
   }, [activeSyllabus]);
 
   const saveParsedSyllabus = async (parsed: {
@@ -236,50 +252,58 @@ export default function DashboardScreen() {
   const currentQuote = QUOTES[quoteIdx];
 
   return (
-    <SafeAreaView className="flex-1 bg-bg" style={{ flex: 1, backgroundColor: "#080714" }} edges={["top"]}>
-      {/* Top Mobile App Header (matching Web mobile header) */}
-      <View className="px-4 py-3 border-b border-hairline-soft bg-bg flex-row items-center justify-between">
+    <SafeAreaView className="flex-1 bg-[#0A0A0C]" style={{ flex: 1, backgroundColor: "#0A0A0C" }} edges={["top"]}>
+      <ObsidianBackdrop />
+
+      {/* Top Mobile App Header (Obsidian & Champagne Gold Liquid Glass) */}
+      <View className="px-4 py-3 border-b border-white/10 bg-[#0A0A0C]/90 flex-row items-center justify-between">
         <View className="flex-row items-center gap-2.5">
-          <View className="w-8 h-8 rounded-xl bg-primary-soft border border-primary/40 items-center justify-center">
-            <GraduationCap size={17} color="#818CF8" />
+          <View className="w-8 h-8 rounded-xl bg-[#E5C17B]/15 border border-[#E5C17B]/40 items-center justify-center">
+            <GraduationCap size={17} color="#E5C17B" />
           </View>
           <View>
-            <Text className="text-[8px] font-extrabold uppercase tracking-widest text-indigo-400">
+            <Text className="text-[8px] font-extrabold uppercase tracking-widest text-[#E5C17B]">
               beta
             </Text>
-            <Text className="text-base font-black text-ink leading-4">nocus</Text>
+            <Text className="text-base font-black text-white leading-4">nocus</Text>
           </View>
         </View>
 
         <View className="flex-row items-center gap-2">
           {syncing && (
-            <View className="flex-row items-center gap-1 px-2.5 py-1 rounded-full bg-primary-soft border border-primary/30">
-              <Cloud size={11} color="#818CF8" />
-              <Text className="text-[10px] font-bold text-indigo-300">Syncing</Text>
+            <View className="flex-row items-center gap-1 px-2.5 py-1 rounded-full bg-[#E5C17B]/15 border border-[#E5C17B]/30">
+              <Cloud size={11} color="#E5C17B" />
+              <Text className="text-[10px] font-bold text-[#E5C17B]">Syncing</Text>
             </View>
           )}
           <Pressable
-            onPress={() => setAddModalOpen(true)}
-            className="w-8 h-8 rounded-full bg-card border border-hairline items-center justify-center"
+            onPress={() => setSearchOpen(true)}
+            className="w-8 h-8 rounded-full bg-[#16161C] border border-white/15 items-center justify-center"
           >
-            <Plus size={16} color="#E5E2F5" />
+            <Search size={15} color="#E5C17B" />
+          </Pressable>
+          <Pressable
+            onPress={() => setAddModalOpen(true)}
+            className="w-8 h-8 rounded-full bg-[#16161C] border border-white/15 items-center justify-center"
+          >
+            <Plus size={16} color="#FFFFFF" />
           </Pressable>
           {user ? (
             <Pressable
               onPress={() => router.push("/(tabs)/settings")}
-              className="w-8 h-8 rounded-full bg-primary items-center justify-center"
+              className="w-8 h-8 rounded-full bg-[#E5C17B] items-center justify-center"
             >
-              <Text className="text-xs font-bold text-white">
+              <Text className="text-xs font-extrabold text-[#0A0A0C]">
                 {displayName.charAt(0).toUpperCase()}
               </Text>
             </Pressable>
           ) : (
             <Pressable
               onPress={() => router.push("/(auth)/sign-in")}
-              className="flex-row items-center gap-1 px-3 py-1.5 rounded-full bg-primary"
+              className="flex-row items-center gap-1 px-3 py-1.5 rounded-full bg-[#E5C17B]"
             >
-              <LogIn size={12} color="#FFFFFF" />
-              <Text className="text-[11px] font-bold text-white">Sign In</Text>
+              <LogIn size={12} color="#0A0A0C" />
+              <Text className="text-[11px] font-extrabold text-[#0A0A0C]">Sign In</Text>
             </Pressable>
           )}
         </View>
@@ -289,253 +313,312 @@ export default function DashboardScreen() {
         className="flex-1"
         contentContainerClassName="px-4 pt-4 pb-10 gap-4"
         refreshControl={
-          <RefreshControl refreshing={syncing && !loading} onRefresh={refreshSyllabuses} tintColor="#818CF8" />
+          <RefreshControl refreshing={syncing && !loading} onRefresh={refreshSyllabuses} tintColor="#E5C17B" />
         }
       >
-        {/* 1. Welcome Hero Greeting Card with Live Clock (exact Web match) */}
-        <View className="bg-surface border border-hairline-soft rounded-2xl p-4 flex-row items-center justify-between gap-3">
-          <View className="flex-1 gap-1">
-            <Text className="text-lg font-bold text-ink leading-tight">
-              {greetingText}, <Text className="text-indigo-400">{displayName}</Text>!
+        {/* 1. Universal Search Bar Pill (like Web Mobile View) */}
+        <Pressable
+          onPress={() => setSearchOpen(true)}
+          className="bg-[#121216]/90 border border-white/15 rounded-2xl px-3.5 py-2.5 flex-row items-center gap-2.5"
+        >
+          <Search size={15} color="#E5C17B" />
+          <Text className="flex-1 text-xs text-white/50">
+            Search topics, notes, subjects, or jump to a page...
+          </Text>
+        </Pressable>
+
+        {/* 2. Welcome Hero Greeting Card with Live Clock */}
+        <View className="bg-[#121216]/90 border border-white/15 rounded-3xl p-4 flex-row items-center justify-between gap-3">
+          <View className="flex-1 gap-1.5">
+            <Text className="text-lg font-bold text-white leading-tight">
+              {greetingText}, <Text className="text-[#E5C17B]">{displayName}</Text>!
             </Text>
-            {activeSyllabus?.examDate && (
-              <View className="self-start flex-row items-center gap-1 px-2 py-0.5 rounded-md bg-primary mt-0.5">
-                <Calendar size={11} color="#FFFFFF" />
-                <Text className="text-[10px] font-bold text-white">
-                  Exam: {activeSyllabus.examDate}
-                </Text>
-              </View>
-            )}
+            <View className="flex-row flex-wrap items-center gap-2">
+              {activeSyllabus?.examDate && (
+                <Pressable
+                  onPress={() => router.push("/calendar")}
+                  className="flex-row items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E5C17B]/15 border border-[#E5C17B]/35"
+                >
+                  <Calendar size={11} color="#E5C17B" />
+                  <Text className="text-[10px] font-bold text-[#E5C17B]">
+                    {daysUntilExam !== null && daysUntilExam >= 0
+                      ? `${daysUntilExam}d left (${activeSyllabus.examDate})`
+                      : `Exam: ${activeSyllabus.examDate}`}
+                  </Text>
+                </Pressable>
+              )}
+              {activeSyllabus && (
+                <View className="flex-row items-center gap-1 px-2 py-0.5 rounded-full bg-white/5 border border-white/10">
+                  <Flame size={10} color="#E5C17B" />
+                  <Text className="text-[10px] font-bold text-white/75">
+                    {activeSyllabus.streak || 1}d streak
+                  </Text>
+                </View>
+              )}
+            </View>
           </View>
 
-          <View className="flex-row items-center gap-2 px-3 py-1.5 rounded-xl border border-hairline-soft bg-card">
-            <Clock size={14} color="#818CF8" />
+          <View className="flex-row items-center gap-2 px-3 py-1.5 rounded-2xl border border-white/10 bg-[#16161C]">
+            <Clock size={14} color="#E5C17B" />
             <View>
-              <Text className="text-xs font-black text-ink leading-4">{formattedTime}</Text>
-              <Text className="text-[8px] font-bold text-muted tracking-wider mt-0.5">
+              <Text className="text-xs font-black text-white leading-4">{formattedTime}</Text>
+              <Text className="text-[8px] font-bold text-white/50 tracking-wider mt-0.5">
                 {formattedDate}
               </Text>
             </View>
           </View>
         </View>
 
-        {/* 2. Next-Deadline Hero Card (border-l-4 signature card matching Web) */}
+        {/* 3. Active Course Switcher + Mastery Progress Card */}
         {activeSyllabus ? (
-          stats.nextTask ? (
-            <View
-              className="bg-surface border border-hairline-soft rounded-2xl p-4 gap-3.5"
-              style={{ borderLeftWidth: 4, borderLeftColor: "#60A5FA" }}
-            >
-              <View className="gap-1">
-                <Text className="text-[10px] font-semibold uppercase tracking-widest text-muted-soft">
-                  {activeSyllabus.subjectName}
-                </Text>
-                <Text className="text-lg font-bold text-ink leading-tight" numberOfLines={2}>
-                  {stats.nextTask.topicName}
-                </Text>
-                <View className="flex-row flex-wrap items-center gap-x-3 gap-y-1 mt-1">
-                  <Text className="text-[11px] text-muted font-medium" numberOfLines={1}>
-                    {stats.nextTask.unitName}
+          <View className="bg-[#121216]/90 border border-[#E5C17B]/25 rounded-3xl p-4 gap-3.5">
+            <View className="flex-row items-center justify-between gap-2">
+              <Pressable
+                onPress={() => setSubjectModalOpen(true)}
+                className="flex-1 flex-row items-center gap-2"
+              >
+                <View className="w-9 h-9 rounded-2xl bg-[#E5C17B]/15 border border-[#E5C17B]/35 items-center justify-center">
+                  <BookOpen size={17} color="#E5C17B" />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-[10px] font-extrabold uppercase tracking-widest text-[#E5C17B]">
+                    Active Subject
                   </Text>
                   <View className="flex-row items-center gap-1">
-                    <Clock size={11} color="#818CF8" />
-                    <Text className="text-[11px] font-semibold text-indigo-400">
-                      {stats.nextTask.targetDate ? `Due: ${stats.nextTask.targetDate}` : "Up Next"}
+                    <Text className="text-base font-black text-white flex-shrink" numberOfLines={1}>
+                      {activeSyllabus.subjectName}
                     </Text>
+                    <ChevronDown size={15} color="#E5C17B" />
                   </View>
                 </View>
-              </View>
+              </Pressable>
 
-              <View className="flex-row gap-2.5">
-                <Pressable
-                  onPress={() => {
-                    if (stats.nextTask) {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-                      toggleTopic(stats.nextTask.unitId, stats.nextTask.topicId);
-                    }
-                  }}
-                  className="flex-1 py-2.5 px-3 rounded-full bg-primary flex-row items-center justify-center gap-1.5"
-                >
-                  <CheckCircle2 size={14} color="#FFFFFF" />
-                  <Text className="text-xs font-bold text-white">Mark complete</Text>
-                </Pressable>
-                <Pressable
-                  onPress={() => router.push("/(tabs)/checklist")}
-                  className="flex-1 py-2.5 px-3 rounded-full bg-primary-soft border border-primary/30 flex-row items-center justify-center gap-1.5"
-                >
-                  <ListTodo size={14} color="#818CF8" />
-                  <Text className="text-xs font-bold text-indigo-300">View Checklist</Text>
-                </Pressable>
+              <View className="px-3 py-1.5 rounded-2xl bg-[#E5C17B] items-center">
+                <Text className="text-sm font-black text-[#0A0A0C]">{stats.pct}%</Text>
               </View>
             </View>
-          ) : (
-            <View
-              className="bg-surface border border-hairline-soft rounded-2xl p-4 gap-3"
-              style={{ borderLeftWidth: 4, borderLeftColor: "#34D399" }}
-            >
-              <View>
-                <Text className="text-[10px] font-semibold uppercase tracking-widest text-muted-soft">
-                  Next Up
-                </Text>
-                <Text className="text-lg font-bold text-ink mt-1">All caught up!</Text>
-                <Text className="text-xs text-muted mt-0.5">
-                  You have no pending tasks. Enjoy your study momentum!
-                </Text>
+
+            {/* Progress Bar */}
+            <View className="h-2.5 rounded-full bg-white/10 overflow-hidden">
+              <View
+                className="h-full rounded-full bg-[#E5C17B]"
+                style={{ width: `${Math.max(stats.pct, stats.pct > 0 ? 4 : 0)}%` }}
+              />
+            </View>
+
+            {/* 4-Stat Strip */}
+            <View className="flex-row gap-2">
+              <View className="flex-1 bg-[#16161C] border border-white/10 rounded-2xl p-2.5 items-center">
+                <Text className="text-base font-black text-[#E5C17B]">{stats.completed}</Text>
+                <Text className="text-[10px] font-semibold text-white/55">Done</Text>
+              </View>
+              <View className="flex-1 bg-[#16161C] border border-white/10 rounded-2xl p-2.5 items-center">
+                <Text className="text-base font-black text-white">{stats.inProgress}</Text>
+                <Text className="text-[10px] font-semibold text-white/55">Active</Text>
+              </View>
+              <View className="flex-1 bg-[#16161C] border border-white/10 rounded-2xl p-2.5 items-center">
+                <Text className="text-base font-black text-white/80">{stats.remaining}</Text>
+                <Text className="text-[10px] font-semibold text-white/55">Left</Text>
               </View>
               <Pressable
-                onPress={() => router.push("/(tabs)/checklist")}
-                className="py-2.5 px-4 rounded-full bg-primary self-start"
+                onPress={() => router.push("/bookmarks")}
+                className="flex-1 bg-[#16161C] border border-[#E5C17B]/25 rounded-2xl p-2.5 items-center"
               >
-                <Text className="text-xs font-bold text-white">Open Checklist</Text>
+                <Text className="text-base font-black text-[#F3D59B]">{stats.bookmarked}</Text>
+                <Text className="text-[10px] font-semibold text-white/55">Starred</Text>
               </Pressable>
             </View>
-          )
+          </View>
         ) : (
-          <View
-            className="bg-surface border border-hairline-soft rounded-2xl p-5 items-center gap-2.5"
-            style={{ borderLeftWidth: 4, borderLeftColor: "#4F46E5" }}
-          >
-            <BookOpen size={28} color="#818CF8" />
-            <Text className="text-base font-bold text-ink">No Syllabus Tracked Yet</Text>
-            <Text className="text-xs text-muted text-center">
-              Upload your syllabus PDF, photo, or paste text to generate your study checklist.
+          <View className="bg-[#121216]/90 border border-[#E5C17B]/25 rounded-3xl p-6 items-center gap-3">
+            <View className="w-12 h-12 rounded-2xl bg-[#E5C17B]/15 border border-[#E5C17B]/35 items-center justify-center">
+              <Sparkles size={22} color="#E5C17B" />
+            </View>
+            <Text className="text-base font-black text-white text-center">
+              Upload Your First Syllabus
+            </Text>
+            <Text className="text-xs text-white/60 text-center leading-5">
+              Drop a syllabus PDF, snap a photo, or paste text — AI builds your interactive study checklist automatically.
             </Text>
             <Pressable
               onPress={() => setAddModalOpen(true)}
-              className="mt-1 px-5 py-2.5 rounded-full bg-primary flex-row items-center gap-1.5"
+              className="mt-1 px-5 py-3 rounded-2xl bg-[#E5C17B] flex-row items-center gap-2"
             >
-              <Sparkles size={14} color="#FFFFFF" />
-              <Text className="text-xs font-bold text-white">Upload Syllabus</Text>
+              <Plus size={16} color="#0A0A0C" />
+              <Text className="text-xs font-extrabold text-[#0A0A0C]">Add Course Syllabus</Text>
             </Pressable>
           </View>
         )}
 
-        {/* 3. Standalone Subject Switcher Bar (exact Web match) */}
-        <View className="flex-row items-center justify-between gap-3 p-3.5 bg-surface border border-hairline-soft rounded-xl">
-          <View className="flex-row items-center gap-2.5 flex-1">
-            <View className="p-2 rounded-lg bg-primary-soft">
-              <GraduationCap size={16} color="#818CF8" />
+        {/* 4. Next Up / Focus Topic Card */}
+        {stats.nextTask && (
+          <View className="bg-[#121216]/90 border border-white/15 rounded-3xl p-4 gap-3">
+            <View className="flex-row items-center justify-between">
+              <Text className="text-[10px] font-extrabold uppercase tracking-widest text-[#E5C17B]">
+                Next Up To Study
+              </Text>
+              <Pressable onPress={() => router.push("/(tabs)/checklist")}>
+                <Text className="text-[11px] font-bold text-white/65">View All →</Text>
+              </Pressable>
             </View>
-            <View className="flex-1">
-              <Text className="text-[9px] font-bold uppercase tracking-widest text-muted-soft">
-                Active Subject
-              </Text>
-              <Text className="text-xs font-bold text-ink mt-0.5" numberOfLines={1}>
-                {activeSyllabus?.subjectName || "No Subject Tracked Yet"}
-              </Text>
+
+            <View className="flex-row items-center gap-3 bg-[#16161C] border border-white/10 rounded-2xl p-3.5">
+              <View className="w-1 h-9 rounded-full bg-[#E5C17B]" />
+              <View className="flex-1">
+                <Text className="text-sm font-bold text-white" numberOfLines={1}>
+                  {stats.nextTask.topicName}
+                </Text>
+                <Text className="text-[11px] text-white/55 mt-0.5" numberOfLines={1}>
+                  {stats.nextTask.unitName}
+                </Text>
+              </View>
+              <Pressable
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+                  toggleTopic(stats.nextTask!.unitId, stats.nextTask!.topicId);
+                }}
+                className="px-3 py-2 rounded-xl bg-[#E5C17B] flex-row items-center gap-1"
+              >
+                <CheckCircle2 size={13} color="#0A0A0C" />
+                <Text className="text-[11px] font-extrabold text-[#0A0A0C]">Done</Text>
+              </Pressable>
             </View>
           </View>
+        )}
 
-          <Pressable
-            onPress={() => syllabuses.length > 0 && setSubjectModalOpen(true)}
-            disabled={syllabuses.length === 0}
-            className="flex-row items-center gap-1 px-3 py-1.5 bg-card border border-hairline rounded-full"
-          >
-            <Text className="text-[11px] font-bold text-ink">Switch Subject</Text>
-            <ChevronDown size={13} color="#A3A1C9" />
-          </Pressable>
-        </View>
-
-        {/* 4. 4-Card Stats Grid (Completed, In Progress, Pending, Total) */}
-        <View className="flex-row flex-wrap gap-2.5">
-          {[
-            { label: "Completed", value: stats.completed, color: "#34D399", pct: stats.pct },
-            {
-              label: "In Progress",
-              value: stats.inProgress,
-              color: "#818CF8",
-              pct: stats.total > 0 ? Math.round((stats.inProgress / stats.total) * 100) : 0,
-            },
-            {
-              label: "Pending",
-              value: stats.remaining,
-              color: "#FBBF24",
-              pct: stats.total > 0 ? Math.round((stats.remaining / stats.total) * 100) : 0,
-            },
-            {
-              label: "Streak",
-              value: `${activeSyllabus?.streak || 0}d`,
-              color: "#FB7185",
-              pct: 100,
-            },
-          ].map((card) => (
-            <View
-              key={card.label}
-              className="w-[48.5%] bg-surface border border-hairline rounded-2xl p-3.5 gap-2"
-            >
-              <View className="flex-row items-center justify-between">
-                <Text className="text-[11px] font-bold text-muted uppercase">{card.label}</Text>
-                {card.label === "Streak" && <Flame size={13} color="#FB7185" />}
-              </View>
-              <Text className="text-2xl font-black text-ink">{card.value}</Text>
-              <View className="w-full h-1.5 bg-card-strong rounded-full overflow-hidden">
-                <View
-                  className="h-full rounded-full"
-                  style={{ width: `${card.pct}%`, backgroundColor: card.color }}
-                />
-              </View>
-            </View>
-          ))}
-        </View>
-
-        {/* 5. Motivational Quote Card (matching Web) */}
-        <View className="bg-surface border border-hairline rounded-2xl p-4 gap-2.5">
-          <View className="flex-row items-center justify-between">
-            <View className="flex-row items-center gap-1.5">
-              <Sparkles size={13} color="#818CF8" />
-              <Text className="text-[10px] font-extrabold uppercase tracking-widest text-indigo-400">
-                Daily Focus Quote
-              </Text>
-            </View>
+        {/* 5. Quick Workspace Tools (Full Web Mobile Parity) */}
+        <View className="gap-2.5">
+          <Text className="text-[10px] font-extrabold uppercase tracking-widest text-white/50 px-1">
+            Study Workspace
+          </Text>
+          <View className="flex-row flex-wrap gap-2.5">
             <Pressable
-              onPress={() => setQuoteIdx((i) => (i + 1) % QUOTES.length)}
-              className="p-1.5 rounded-lg bg-card border border-hairline"
+              onPress={() => router.push("/(tabs)/checklist")}
+              className="w-[48%] bg-[#121216]/90 border border-white/15 rounded-2xl p-3.5 flex-row items-center gap-3"
             >
-              <RefreshCw size={12} color="#A3A1C9" />
+              <View className="w-9 h-9 rounded-xl bg-[#E5C17B]/15 border border-[#E5C17B]/30 items-center justify-center">
+                <ListTodo size={17} color="#E5C17B" />
+              </View>
+              <View className="flex-1">
+                <Text className="text-xs font-bold text-white">Checklist</Text>
+                <Text className="text-[10px] text-white/50">Track topics</Text>
+              </View>
+            </Pressable>
+
+            <Pressable
+              onPress={() => router.push("/notes")}
+              className="w-[48%] bg-[#121216]/90 border border-white/15 rounded-2xl p-3.5 flex-row items-center gap-3"
+            >
+              <View className="w-9 h-9 rounded-xl bg-[#E5C17B]/15 border border-[#E5C17B]/30 items-center justify-center">
+                <StickyNote size={17} color="#E5C17B" />
+              </View>
+              <View className="flex-1">
+                <Text className="text-xs font-bold text-white">Keep Notes</Text>
+                <Text className="text-[10px] text-white/50">Formulas & ideas</Text>
+              </View>
+            </Pressable>
+
+            <Pressable
+              onPress={() => router.push("/bookmarks")}
+              className="w-[48%] bg-[#121216]/90 border border-white/15 rounded-2xl p-3.5 flex-row items-center gap-3"
+            >
+              <View className="w-9 h-9 rounded-xl bg-[#E5C17B]/15 border border-[#E5C17B]/30 items-center justify-center">
+                <Star size={17} color="#E5C17B" />
+              </View>
+              <View className="flex-1">
+                <Text className="text-xs font-bold text-white">Bookmarks</Text>
+                <Text className="text-[10px] text-white/50">{stats.bookmarked} starred</Text>
+              </View>
+            </Pressable>
+
+            <Pressable
+              onPress={() => router.push("/calendar")}
+              className="w-[48%] bg-[#121216]/90 border border-white/15 rounded-2xl p-3.5 flex-row items-center gap-3"
+            >
+              <View className="w-9 h-9 rounded-xl bg-[#E5C17B]/15 border border-[#E5C17B]/30 items-center justify-center">
+                <Calendar size={17} color="#E5C17B" />
+              </View>
+              <View className="flex-1">
+                <Text className="text-xs font-bold text-white">Calendar</Text>
+                <Text className="text-[10px] text-white/50">Exam timeline</Text>
+              </View>
+            </Pressable>
+
+            <Pressable
+              onPress={() => router.push("/analytics")}
+              className="w-[48%] bg-[#121216]/90 border border-white/15 rounded-2xl p-3.5 flex-row items-center gap-3"
+            >
+              <View className="w-9 h-9 rounded-xl bg-[#E5C17B]/15 border border-[#E5C17B]/30 items-center justify-center">
+                <BarChart3 size={17} color="#E5C17B" />
+              </View>
+              <View className="flex-1">
+                <Text className="text-xs font-bold text-white">Analytics</Text>
+                <Text className="text-[10px] text-white/50">Unit mastery</Text>
+              </View>
+            </Pressable>
+
+            <Pressable
+              onPress={() => router.push("/(tabs)/timer")}
+              className="w-[48%] bg-[#121216]/90 border border-white/15 rounded-2xl p-3.5 flex-row items-center gap-3"
+            >
+              <View className="w-9 h-9 rounded-xl bg-[#E5C17B]/15 border border-[#E5C17B]/30 items-center justify-center">
+                <Timer size={17} color="#E5C17B" />
+              </View>
+              <View className="flex-1">
+                <Text className="text-xs font-bold text-white">Focus Timer</Text>
+                <Text className="text-[10px] text-white/50">25m Pomodoro</Text>
+              </View>
+            </Pressable>
+
+            <Pressable
+              onPress={() => router.push("/(tabs)/vault")}
+              className="w-full bg-[#121216]/90 border border-white/15 rounded-2xl p-3.5 flex-row items-center justify-between"
+            >
+              <View className="flex-row items-center gap-3">
+                <View className="w-9 h-9 rounded-xl bg-[#E5C17B]/15 border border-[#E5C17B]/30 items-center justify-center">
+                  <FolderArchive size={17} color="#E5C17B" />
+                </View>
+                <View>
+                  <Text className="text-xs font-bold text-white">Study Vault</Text>
+                  <Text className="text-[10px] text-white/50">PDFs, lecture slides & exam papers</Text>
+                </View>
+              </View>
+              <Text className="text-xs font-bold text-[#E5C17B]">Open →</Text>
             </Pressable>
           </View>
-          <Text className="text-sm font-medium text-body-strong leading-5 italic">
-            “{currentQuote.quote}”
-          </Text>
-          <Text className="text-[11px] font-bold text-muted">— {currentQuote.author}</Text>
         </View>
 
-        {/* 6. Workspace Tools Row */}
-        <View className="flex-row gap-2.5">
-          <Pressable
-            onPress={() => router.push("/notes")}
-            className="flex-1 bg-surface border border-hairline rounded-2xl p-3.5 items-center gap-1.5"
-          >
-            <StickyNote size={18} color="#FBBF24" />
-            <Text className="text-xs font-bold text-ink">Keep Notes</Text>
-          </Pressable>
-          <Pressable
-            onPress={() => router.push("/calendar")}
-            className="flex-1 bg-surface border border-hairline rounded-2xl p-3.5 items-center gap-1.5"
-          >
-            <Calendar size={18} color="#60A5FA" />
-            <Text className="text-xs font-bold text-ink">Calendar</Text>
-          </Pressable>
-          <Pressable
-            onPress={() => router.push("/analytics")}
-            className="flex-1 bg-surface border border-hairline rounded-2xl p-3.5 items-center gap-1.5"
-          >
-            <BarChart3 size={18} color="#34D399" />
-            <Text className="text-xs font-bold text-ink">Analytics</Text>
-          </Pressable>
+        {/* 6. Daily Motivation Quote Card */}
+        <View className="bg-[#121216]/90 border border-white/15 rounded-3xl p-4 gap-2">
+          <View className="flex-row items-center justify-between">
+            <Text className="text-[10px] font-extrabold uppercase tracking-widest text-[#E5C17B]">
+              Daily Spark
+            </Text>
+            <Pressable
+              onPress={() => setQuoteIdx((prev) => (prev + 1) % QUOTES.length)}
+              className="p-1.5 rounded-lg bg-white/5 border border-white/10"
+            >
+              <RefreshCw size={12} color="#E5C17B" />
+            </Pressable>
+          </View>
+          <Text className="text-xs italic text-white/85 leading-5">"{currentQuote.quote}"</Text>
+          <Text className="text-[10px] font-bold text-white/45">— {currentQuote.author}</Text>
         </View>
       </ScrollView>
 
+      {/* Universal Search Modal */}
+      <UniversalSearchModal visible={searchOpen} onClose={() => setSearchOpen(false)} />
+
       {/* Switch Subject Modal */}
       <Modal visible={subjectModalOpen} animationType="slide" transparent>
-        <View className="flex-1 bg-black/70 justify-end">
-          <View className="bg-surface border-t border-hairline rounded-t-3xl p-6 gap-3 max-h-[70%]">
-            <View className="flex-row items-center justify-between pb-2 border-b border-hairline-soft">
-              <Text className="text-sm font-bold text-ink uppercase tracking-wider">
+        <View className="flex-1 bg-black/75 justify-end">
+          <View className="bg-[#121216] border-t border-white/15 rounded-t-3xl p-6 gap-3 max-h-[70%]">
+            <View className="flex-row items-center justify-between pb-2 border-b border-white/10">
+              <Text className="text-xs font-extrabold text-[#E5C17B] uppercase tracking-widest">
                 Switch Active Subject
               </Text>
               <Pressable onPress={() => setSubjectModalOpen(false)}>
-                <X size={20} color="#A3A1C9" />
+                <X size={20} color="rgba(255,255,255,0.6)" />
               </Pressable>
             </View>
             <ScrollView className="gap-2">
@@ -552,13 +635,15 @@ export default function DashboardScreen() {
                       setSubjectModalOpen(false);
                     }}
                     className={`p-3.5 rounded-2xl border mb-2 flex-row items-center justify-between ${
-                      selected ? "bg-primary-soft border-primary" : "bg-card border-hairline"
+                      selected
+                        ? "bg-[#E5C17B]/15 border-[#E5C17B]/60"
+                        : "bg-[#16161C] border-white/10"
                     }`}
                   >
-                    <Text className="text-sm font-bold text-ink flex-1 pr-2" numberOfLines={1}>
+                    <Text className="text-sm font-bold text-white flex-1 pr-2" numberOfLines={1}>
                       {s.subjectName}
                     </Text>
-                    <Text className="text-xs font-bold text-indigo-300">{pct}%</Text>
+                    <Text className="text-xs font-extrabold text-[#E5C17B]">{pct}%</Text>
                   </Pressable>
                 );
               })}
@@ -569,19 +654,19 @@ export default function DashboardScreen() {
 
       {/* AI Syllabus Upload Modal */}
       <Modal visible={addModalOpen} animationType="slide" transparent>
-        <View className="flex-1 bg-black/70 justify-end">
-          <View className="bg-surface border-t border-hairline rounded-t-3xl p-6 gap-4">
+        <View className="flex-1 bg-black/75 justify-end">
+          <View className="bg-[#121216] border-t border-white/15 rounded-t-3xl p-6 gap-4">
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-center gap-2">
-                <Sparkles size={18} color="#818CF8" />
-                <Text className="text-lg font-black text-ink">AI Syllabus Parser</Text>
+                <Sparkles size={18} color="#E5C17B" />
+                <Text className="text-lg font-black text-white">AI Syllabus Parser</Text>
               </View>
               <Pressable onPress={() => setAddModalOpen(false)} className="p-1">
-                <X size={20} color="#A3A1C9" />
+                <X size={20} color="rgba(255,255,255,0.6)" />
               </Pressable>
             </View>
 
-            <View className="flex-row bg-card border border-hairline rounded-2xl p-1">
+            <View className="flex-row bg-[#16161C] border border-white/10 rounded-2xl p-1">
               {(["pdf", "image", "text"] as const).map((m) => (
                 <Pressable
                   key={m}
@@ -589,9 +674,13 @@ export default function DashboardScreen() {
                     setUploadMode(m);
                     setParseError(null);
                   }}
-                  className={`flex-1 py-2 rounded-xl items-center ${uploadMode === m ? "bg-primary" : ""}`}
+                  className={`flex-1 py-2 rounded-xl items-center ${uploadMode === m ? "bg-[#E5C17B]" : ""}`}
                 >
-                  <Text className={`text-xs font-bold uppercase ${uploadMode === m ? "text-white" : "text-muted"}`}>
+                  <Text
+                    className={`text-xs font-extrabold uppercase ${
+                      uploadMode === m ? "text-[#0A0A0C]" : "text-white/55"
+                    }`}
+                  >
                     {m}
                   </Text>
                 </Pressable>
@@ -599,20 +688,20 @@ export default function DashboardScreen() {
             </View>
 
             {parseError && (
-              <Text className="text-xs text-status-overdue font-medium">{parseError}</Text>
+              <Text className="text-xs text-[#F3D59B] font-medium">{parseError}</Text>
             )}
 
             {uploadMode === "pdf" && (
               <Pressable
                 onPress={handlePickPdf}
                 disabled={parsing}
-                className="bg-card border border-dashed border-primary/50 rounded-2xl p-7 items-center gap-2.5"
+                className="bg-[#16161C] border border-dashed border-[#E5C17B]/50 rounded-2xl p-7 items-center gap-2.5"
               >
-                {parsing ? <ActivityIndicator color="#818CF8" /> : <FileUp size={28} color="#818CF8" />}
-                <Text className="text-sm font-bold text-ink">
+                {parsing ? <ActivityIndicator color="#E5C17B" /> : <FileUp size={28} color="#E5C17B" />}
+                <Text className="text-sm font-bold text-white">
                   {parsing ? "Extracting Units & Topics..." : "Pick Syllabus PDF"}
                 </Text>
-                <Text className="text-xs text-muted text-center">
+                <Text className="text-xs text-white/55 text-center">
                   AI parses chapters & topics automatically
                 </Text>
               </Pressable>
@@ -622,13 +711,13 @@ export default function DashboardScreen() {
               <Pressable
                 onPress={handlePickImage}
                 disabled={parsing}
-                className="bg-card border border-dashed border-primary/50 rounded-2xl p-7 items-center gap-2.5"
+                className="bg-[#16161C] border border-dashed border-[#E5C17B]/50 rounded-2xl p-7 items-center gap-2.5"
               >
-                {parsing ? <ActivityIndicator color="#818CF8" /> : <ImageIcon size={28} color="#34D399" />}
-                <Text className="text-sm font-bold text-ink">
+                {parsing ? <ActivityIndicator color="#E5C17B" /> : <ImageIcon size={28} color="#E5C17B" />}
+                <Text className="text-sm font-bold text-white">
                   {parsing ? "Scanning Image..." : "Pick Syllabus Photo"}
                 </Text>
-                <Text className="text-xs text-muted text-center">
+                <Text className="text-xs text-white/55 text-center">
                   Supports printed or handwritten syllabus pages
                 </Text>
               </Pressable>
@@ -643,20 +732,20 @@ export default function DashboardScreen() {
                   numberOfLines={6}
                   textAlignVertical="top"
                   placeholder="Paste syllabus units & topics here..."
-                  placeholderTextColor="#8481A8"
-                  className="bg-card border border-hairline rounded-2xl p-4 text-ink text-sm h-40"
+                  placeholderTextColor="rgba(255,255,255,0.4)"
+                  className="bg-[#16161C] border border-white/15 rounded-2xl p-4 text-white text-sm h-40"
                 />
                 <Pressable
                   onPress={handleParseSyllabus}
                   disabled={parsing || !rawText.trim()}
-                  className="bg-primary rounded-2xl py-3.5 items-center justify-center flex-row gap-2"
+                  className="bg-[#E5C17B] rounded-2xl py-3.5 items-center justify-center flex-row gap-2"
                 >
                   {parsing ? (
-                    <ActivityIndicator color="#fff" />
+                    <ActivityIndicator color="#0A0A0C" />
                   ) : (
                     <>
-                      <Sparkles size={16} color="#fff" />
-                      <Text className="text-white font-bold text-sm">Extract & Save Course</Text>
+                      <Sparkles size={16} color="#0A0A0C" />
+                      <Text className="text-[#0A0A0C] font-extrabold text-sm">Extract & Save Course</Text>
                     </>
                   )}
                 </Pressable>

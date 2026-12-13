@@ -8,15 +8,15 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: "#0E0C22",
-          borderTopColor: "#1C1938",
+          backgroundColor: "#0E0E12",
+          borderTopColor: "rgba(255, 255, 255, 0.12)",
           borderTopWidth: 1,
-          height: 64,
-          paddingBottom: 8,
+          height: 66,
+          paddingBottom: 9,
           paddingTop: 8,
         },
-        tabBarActiveTintColor: "#818CF8",
-        tabBarInactiveTintColor: "#8481A8",
+        tabBarActiveTintColor: "#E5C17B",
+        tabBarInactiveTintColor: "rgba(255, 255, 255, 0.48)",
         tabBarLabelStyle: {
           fontSize: 11,
           fontWeight: "600",

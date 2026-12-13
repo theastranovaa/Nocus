@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { ArrowLeft, Calendar as CalendarIcon, Clock, CheckCircle2 } from "lucide-react-native";
 import { useSyllabuses } from "../src/context/SyllabusContext";
+import { ObsidianBackdrop } from "../src/components/ObsidianBackdrop";
 
 export default function CalendarScreen() {
   const router = useRouter();
@@ -18,7 +19,14 @@ export default function CalendarScreen() {
 
   const scheduledTopics = useMemo(() => {
     if (!activeSyllabus) return [];
-    const items: { unitId: string; unitName: string; topicId: string; name: string; targetDate: string; completed: boolean }[] = [];
+    const items: {
+      unitId: string;
+      unitName: string;
+      topicId: string;
+      name: string;
+      targetDate: string;
+      completed: boolean;
+    }[] = [];
     for (const u of activeSyllabus.units) {
       for (const t of u.topics) {
         if (t.targetDate) {
@@ -37,28 +45,39 @@ export default function CalendarScreen() {
   }, [activeSyllabus]);
 
   return (
-    <SafeAreaView className="flex-1 bg-bg" edges={["top"]}>
-      <View className="px-5 pt-4 pb-3 border-b border-hairline flex-row items-center gap-3">
-        <Pressable onPress={() => router.back()} className="p-2 rounded-xl bg-surface border border-hairline">
-          <ArrowLeft size={18} color="#E5E2F5" />
+    <SafeAreaView
+      className="flex-1 bg-[#0A0A0C]"
+      style={{ flex: 1, backgroundColor: "#0A0A0C" }}
+      edges={["top"]}
+    >
+      <ObsidianBackdrop />
+
+      <View className="px-5 pt-4 pb-3 border-b border-white/10 flex-row items-center gap-3">
+        <Pressable
+          onPress={() => router.back()}
+          className="p-2 rounded-xl bg-[#121216] border border-white/15"
+        >
+          <ArrowLeft size={18} color="#E5C17B" />
         </Pressable>
-        <View>
-          <Text className="text-lg font-black text-ink">Study Calendar</Text>
-          <Text className="text-xs text-muted">{activeSyllabus?.subjectName || "Exam Timeline"}</Text>
+        <View className="flex-1">
+          <Text className="text-lg font-black text-white">Study Calendar</Text>
+          <Text className="text-xs text-white/55" numberOfLines={1}>
+            {activeSyllabus?.subjectName || "Exam Timeline"}
+          </Text>
         </View>
       </View>
 
       <ScrollView className="flex-1" contentContainerClassName="px-5 py-4 gap-5 pb-12">
         {/* Exam Countdown Card */}
-        <View className="bg-surface border border-hairline rounded-3xl p-5 gap-3">
+        <View className="bg-[#121216]/90 border border-[#E5C17B]/25 rounded-3xl p-5 gap-3">
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-2">
-              <CalendarIcon size={18} color="#60A5FA" />
-              <Text className="text-sm font-bold text-ink">Exam Countdown</Text>
+              <CalendarIcon size={18} color="#E5C17B" />
+              <Text className="text-sm font-bold text-white">Exam Countdown</Text>
             </View>
             {daysLeft !== null && (
-              <View className="px-3 py-1 rounded-full bg-primary-soft border border-primary/30">
-                <Text className="text-xs font-bold text-indigo-300">
+              <View className="px-3 py-1 rounded-full bg-[#E5C17B]/15 border border-[#E5C17B]/35">
+                <Text className="text-xs font-extrabold text-[#E5C17B]">
                   {daysLeft >= 0 ? `${daysLeft} days left` : "Exam passed"}
                 </Text>
               </View>
@@ -70,26 +89,26 @@ export default function CalendarScreen() {
               value={examInput}
               onChangeText={setExamInput}
               placeholder="YYYY-MM-DD (e.g. 2026-12-28)"
-              placeholderTextColor="#8481A8"
-              className="flex-1 bg-card border border-hairline rounded-2xl px-4 py-2.5 text-ink text-sm"
+              placeholderTextColor="rgba(255,255,255,0.4)"
+              className="flex-1 bg-[#16161C] border border-white/15 rounded-2xl px-4 py-2.5 text-white text-sm"
             />
             <Pressable
               onPress={() => setExamDate(examInput.trim() || undefined)}
-              className="px-4 py-2.5 bg-primary rounded-2xl justify-center"
+              className="px-4 py-2.5 bg-[#E5C17B] rounded-2xl justify-center"
             >
-              <Text className="text-xs font-bold text-white">Save</Text>
+              <Text className="text-xs font-extrabold text-[#0A0A0C]">Save</Text>
             </Pressable>
           </View>
         </View>
 
         {/* Scheduled Topic Deadlines */}
         <View className="gap-2.5">
-          <Text className="text-sm font-bold text-ink">Scheduled Topics</Text>
+          <Text className="text-sm font-bold text-white">Scheduled Topics</Text>
           {scheduledTopics.length === 0 ? (
-            <View className="bg-surface border border-hairline rounded-2xl p-6 items-center gap-2">
-              <Clock size={24} color="#8481A8" />
-              <Text className="text-xs text-muted text-center">
-                No topic target dates set yet. Topics with target dates from web or mobile appear here.
+            <View className="bg-[#121216]/90 border border-white/15 rounded-2xl p-6 items-center gap-2">
+              <Clock size={24} color="#E5C17B" />
+              <Text className="text-xs text-white/55 text-center">
+                No topic target dates yet. Tap the note icon on any topic in Checklist to set a deadline.
               </Text>
             </View>
           ) : (
@@ -97,20 +116,25 @@ export default function CalendarScreen() {
               <Pressable
                 key={item.topicId}
                 onPress={() => toggleTopic(item.unitId, item.topicId)}
-                className="bg-surface border border-hairline rounded-2xl p-4 flex-row items-center gap-3"
+                className="bg-[#121216]/90 border border-white/15 rounded-2xl p-4 flex-row items-center gap-3"
               >
-                <CheckCircle2 size={18} color={item.completed ? "#34D399" : "#60A5FA"} />
+                <CheckCircle2
+                  size={18}
+                  color={item.completed ? "#E5C17B" : "rgba(255,255,255,0.35)"}
+                />
                 <View className="flex-1">
                   <Text
                     className={`text-sm font-semibold ${
-                      item.completed ? "line-through text-muted-soft" : "text-ink"
+                      item.completed ? "line-through text-white/40" : "text-white"
                     }`}
                   >
                     {item.name}
                   </Text>
-                  <Text className="text-[11px] text-muted mt-0.5">{item.unitName}</Text>
+                  <Text className="text-[11px] text-white/50">{item.unitName}</Text>
                 </View>
-                <Text className="text-xs font-bold text-indigo-300">{item.targetDate}</Text>
+                <View className="px-2.5 py-1 rounded-lg bg-[#E5C17B]/15 border border-[#E5C17B]/30">
+                  <Text className="text-[11px] font-bold text-[#E5C17B]">{item.targetDate}</Text>
+                </View>
               </Pressable>
             ))
           )}

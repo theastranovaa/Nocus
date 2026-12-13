@@ -34,6 +34,7 @@ import {
   saveVaultFileMetadata,
   toggleVaultFileTrash,
 } from "../../src/lib/vaultApi";
+import { ObsidianBackdrop } from "../../src/components/ObsidianBackdrop";
 
 const FOLDERS = ["All", "General", "Lectures", "Assignments", "Notes", "Exams", "Trash"] as const;
 
@@ -49,7 +50,10 @@ export default function VaultScreen() {
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
-    if (!userId) return;
+    if (!userId) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const list = await loadVaultFiles(userId);
@@ -80,7 +84,10 @@ export default function VaultScreen() {
   }, [files, activeFolder, query]);
 
   const handleUpload = async () => {
-    if (!userId) return;
+    if (!userId) {
+      Alert.alert("Sign In Required", "Sign in from Settings to upload documents to your cloud Vault.");
+      return;
+    }
     if (activeCount >= MAX_VAULT_FILES) {
       Alert.alert("Vault Limit Reached", `You can store up to ${MAX_VAULT_FILES} active files.`);
       return;
@@ -181,50 +188,56 @@ export default function VaultScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-bg" edges={["top"]}>
-      <View className="px-5 pt-4 pb-3 border-b border-hairline gap-3">
+    <SafeAreaView
+      className="flex-1 bg-[#0A0A0C]"
+      style={{ flex: 1, backgroundColor: "#0A0A0C" }}
+      edges={["top"]}
+    >
+      <ObsidianBackdrop />
+
+      <View className="px-5 pt-4 pb-3 border-b border-white/10 gap-3">
         <View className="flex-row items-center justify-between">
           <View>
-            <Text className="text-xl font-black text-ink tracking-tight">Study Vault</Text>
-            <Text className="text-xs text-muted mt-0.5">
+            <Text className="text-xl font-black text-white tracking-tight">Study Vault</Text>
+            <Text className="text-xs text-white/55 mt-0.5">
               {activeCount}/{MAX_VAULT_FILES} documents · 5 MB max each
             </Text>
           </View>
           <Pressable
             onPress={handleUpload}
             disabled={uploading}
-            className="px-4 py-2.5 rounded-2xl bg-primary flex-row items-center gap-2"
+            className="px-4 py-2.5 rounded-2xl bg-[#E5C17B] flex-row items-center gap-2"
           >
             {uploading ? (
-              <ActivityIndicator size="small" color="#fff" />
+              <ActivityIndicator size="small" color="#0A0A0C" />
             ) : (
-              <Upload size={15} color="#fff" />
+              <Upload size={15} color="#0A0A0C" />
             )}
-            <Text className="text-xs font-bold text-white">
+            <Text className="text-xs font-extrabold text-[#0A0A0C]">
               {uploading ? "Uploading..." : "Upload"}
             </Text>
           </Pressable>
         </View>
 
         {error && (
-          <View className="bg-status-overdue/15 border border-status-overdue/30 rounded-xl px-3 py-2">
-            <Text className="text-xs text-status-overdue font-medium">{error}</Text>
+          <View className="bg-[#D97706]/15 border border-[#E5C17B]/35 rounded-xl px-3 py-2">
+            <Text className="text-xs text-[#F3D59B] font-medium">{error}</Text>
           </View>
         )}
 
         {/* Search */}
-        <View className="flex-row items-center bg-surface border border-hairline rounded-2xl px-3.5 py-2.5 gap-2.5">
-          <Search size={16} color="#8481A8" />
+        <View className="flex-row items-center bg-[#121216] border border-white/15 rounded-2xl px-3.5 py-2.5 gap-2.5">
+          <Search size={16} color="#E5C17B" />
           <TextInput
             value={query}
             onChangeText={setQuery}
             placeholder="Search PDFs and slides..."
-            placeholderTextColor="#8481A8"
-            className="flex-1 text-ink text-sm"
+            placeholderTextColor="rgba(255,255,255,0.42)"
+            className="flex-1 text-white text-sm"
           />
           {query.length > 0 && (
             <Pressable onPress={() => setQuery("")}>
-              <X size={16} color="#8481A8" />
+              <X size={16} color="rgba(255,255,255,0.55)" />
             </Pressable>
           )}
         </View>
@@ -239,10 +252,14 @@ export default function VaultScreen() {
                   key={folder}
                   onPress={() => setActiveFolder(folder)}
                   className={`px-3.5 py-1.5 rounded-full border ${
-                    active ? "bg-primary border-primary" : "bg-surface border-hairline"
+                    active ? "bg-[#E5C17B] border-[#E5C17B]" : "bg-[#121216] border-white/15"
                   }`}
                 >
-                  <Text className={`text-xs font-bold ${active ? "text-white" : "text-muted"}`}>
+                  <Text
+                    className={`text-xs font-extrabold ${
+                      active ? "text-[#0A0A0C]" : "text-white/60"
+                    }`}
+                  >
                     {folder}
                   </Text>
                 </Pressable>
@@ -256,16 +273,16 @@ export default function VaultScreen() {
         className="flex-1"
         contentContainerClassName="px-5 py-4 gap-3 pb-12"
         refreshControl={
-          <RefreshControl refreshing={loading} onRefresh={refresh} tintColor="#818CF8" />
+          <RefreshControl refreshing={loading} onRefresh={refresh} tintColor="#E5C17B" />
         }
       >
         {filteredFiles.length === 0 ? (
-          <View className="bg-surface border border-hairline rounded-3xl p-8 items-center gap-2 mt-4">
-            <FolderArchive size={32} color="#8481A8" />
-            <Text className="text-sm font-bold text-ink mt-1">
+          <View className="bg-[#121216]/90 border border-white/15 rounded-3xl p-8 items-center gap-2 mt-4">
+            <FolderArchive size={32} color="#E5C17B" />
+            <Text className="text-sm font-bold text-white mt-1">
               {activeFolder === "Trash" ? "Trash is empty" : "No files in this folder"}
             </Text>
-            <Text className="text-xs text-muted text-center">
+            <Text className="text-xs text-white/55 text-center">
               Upload course PDFs or lecture images to keep them synced across devices.
             </Text>
           </View>
@@ -275,40 +292,43 @@ export default function VaultScreen() {
             return (
               <View
                 key={file.id}
-                className="bg-surface border border-hairline rounded-2xl p-4 flex-row items-center gap-3.5"
+                className="bg-[#121216]/90 border border-white/15 rounded-2xl p-4 flex-row items-center gap-3.5"
               >
                 <Pressable
                   onPress={() => handleOpen(file)}
-                  className="w-11 h-11 rounded-2xl bg-primary-soft border border-primary/30 items-center justify-center"
+                  className="w-11 h-11 rounded-2xl bg-[#E5C17B]/15 border border-[#E5C17B]/35 items-center justify-center"
                 >
                   {isPdf ? (
-                    <FileText size={20} color="#818CF8" />
+                    <FileText size={20} color="#E5C17B" />
                   ) : (
-                    <ImageIcon size={20} color="#34D399" />
+                    <ImageIcon size={20} color="#F3D59B" />
                   )}
                 </Pressable>
 
                 <Pressable onPress={() => handleOpen(file)} className="flex-1">
-                  <Text className="text-sm font-bold text-ink" numberOfLines={1}>
+                  <Text className="text-sm font-bold text-white" numberOfLines={1}>
                     {file.fileName}
                   </Text>
-                  <Text className="text-[11px] text-muted mt-0.5">
+                  <Text className="text-[11px] text-white/55 mt-0.5">
                     {file.folder} · {formatSize(file.fileSize)}
                   </Text>
                 </Pressable>
 
                 <View className="flex-row items-center gap-1.5">
                   {!file.isTrashed && (
-                    <Pressable onPress={() => handleOpen(file)} className="p-2 rounded-xl bg-card">
-                      <ExternalLink size={15} color="#A3A1C9" />
+                    <Pressable
+                      onPress={() => handleOpen(file)}
+                      className="p-2 rounded-xl bg-[#16161C] border border-white/10"
+                    >
+                      <ExternalLink size={15} color="#E5C17B" />
                     </Pressable>
                   )}
                   <Pressable
                     onPress={() => handleTrashToggle(file)}
-                    className="p-2 rounded-xl bg-card"
+                    className="p-2 rounded-xl bg-[#16161C] border border-white/10"
                   >
                     {file.isTrashed ? (
-                      <RotateCcw size={15} color="#34D399" />
+                      <RotateCcw size={15} color="#E5C17B" />
                     ) : (
                       <Trash2 size={15} color="#F87171" />
                     )}
@@ -316,7 +336,7 @@ export default function VaultScreen() {
                   {file.isTrashed && (
                     <Pressable
                       onPress={() => handleDeletePermanent(file)}
-                      className="p-2 rounded-xl bg-status-overdue/20"
+                      className="p-2 rounded-xl bg-rose-500/20 border border-rose-500/30"
                     >
                       <X size={15} color="#F87171" />
                     </Pressable>
