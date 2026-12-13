@@ -1,13 +1,13 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useAuth, useUser } from "@clerk/clerk-expo";
 import { LogOut, RefreshCw, User, ShieldCheck } from "lucide-react-native";
+import { authClient } from "../../src/lib/auth-client";
 import { useSyllabuses } from "../../src/context/SyllabusContext";
 
 export default function SettingsScreen() {
-  const { signOut } = useAuth();
-  const { user } = useUser();
+  const { data: sessionData } = authClient.useSession();
+  const user = sessionData?.user;
   const { syllabuses, syncing, refreshSyllabuses } = useSyllabuses();
 
   return (
@@ -21,10 +21,10 @@ export default function SettingsScreen() {
         </View>
         <View className="flex-1">
           <Text className="text-base font-bold text-ink">
-            {user?.fullName || user?.firstName || "Nocus Scholar"}
+            {user?.name || "Nocus Scholar"}
           </Text>
           <Text className="text-xs text-muted" numberOfLines={1}>
-            {user?.primaryEmailAddress?.emailAddress || "Signed in"}
+            {user?.email || "Signed in"}
           </Text>
         </View>
       </View>
@@ -55,7 +55,7 @@ export default function SettingsScreen() {
 
       {/* Sign Out */}
       <Pressable
-        onPress={() => signOut()}
+        onPress={() => authClient.signOut({})}
         className="bg-status-overdue/15 border border-status-overdue/30 rounded-2xl py-3.5 flex-row items-center justify-center gap-2"
       >
         <LogOut size={16} color="#F87171" />

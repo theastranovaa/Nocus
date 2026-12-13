@@ -10,8 +10,8 @@ import {
   Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useUser } from "@clerk/clerk-expo";
 import * as DocumentPicker from "expo-document-picker";
+import { authClient } from "../../src/lib/auth-client";
 import * as WebBrowser from "expo-web-browser";
 import * as Haptics from "expo-haptics";
 import {
@@ -38,8 +38,8 @@ import {
 const FOLDERS = ["All", "General", "Lectures", "Assignments", "Notes", "Exams", "Trash"] as const;
 
 export default function VaultScreen() {
-  const { user } = useUser();
-  const userId = user?.id ?? "";
+  const { data: sessionData } = authClient.useSession();
+  const userId = sessionData?.user?.id ?? "";
 
   const [files, setFiles] = useState<VaultFile[]>([]);
   const [loading, setLoading] = useState(true);

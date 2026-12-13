@@ -21,7 +21,7 @@ async function getAuthHeaders(): Promise<Record<string, string>> {
         headers["Authorization"] = `Bearer ${token}`;
       }
     } catch (err) {
-      console.warn("Failed to read Clerk token:", err);
+      console.warn("Failed to read session token:", err);
     }
   }
   return headers;
@@ -52,6 +52,7 @@ export async function fetchSyllabusesFromApi(userId: string): Promise<Syllabus[]
     const res = await fetch(`${API_BASE_URL}/api/sync-syllabuses?userId=${encodeURIComponent(userId)}`, {
       method: "GET",
       headers,
+      credentials: "include",
     });
     if (!res.ok) return null;
     const data = await res.json();
@@ -68,6 +69,7 @@ export async function syncSyllabusToApi(syllabus: Syllabus, userId: string): Pro
     const res = await fetch(`${API_BASE_URL}/api/sync-syllabuses`, {
       method: "POST",
       headers,
+      credentials: "include",
       body: JSON.stringify({ syllabus, userId }),
     });
     return res.ok;
@@ -85,6 +87,7 @@ export async function deleteSyllabusFromApi(id: string, userId: string): Promise
       {
         method: "DELETE",
         headers,
+      credentials: "include",
       },
     );
     return res.ok;
@@ -103,6 +106,7 @@ export async function parseSyllabusWithAi(text: string): Promise<{
     const res = await fetch(`${API_BASE_URL}/api/parse-syllabus`, {
       method: "POST",
       headers,
+      credentials: "include",
       body: JSON.stringify({ syllabusText: text }),
     });
     if (!res.ok) return null;
@@ -125,6 +129,7 @@ export async function parseSyllabusPdfBase64(
     const res = await fetch(`${API_BASE_URL}/api/parse-syllabus`, {
       method: "POST",
       headers,
+      credentials: "include",
       body: JSON.stringify({ pdfBase64, mimeType }),
     });
     if (!res.ok) return null;
@@ -146,6 +151,7 @@ export async function scanSyllabusImages(
     const res = await fetch(`${API_BASE_URL}/api/scan-syllabus`, {
       method: "POST",
       headers,
+      credentials: "include",
       body: JSON.stringify({ images }),
     });
     if (!res.ok) return null;

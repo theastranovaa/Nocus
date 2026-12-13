@@ -7,6 +7,7 @@ export async function loadVaultFiles(userId: string): Promise<VaultFile[]> {
     const res = await fetch(`${API_BASE_URL}/api/vault/files?userId=${encodeURIComponent(userId)}`, {
       method: "GET",
       headers,
+      credentials: "include",
     });
     if (!res.ok) return [];
     const data = await res.json();
@@ -28,6 +29,7 @@ export async function requestVaultUploadUrl(
     const res = await fetch(`${API_BASE_URL}/api/vault/upload-url`, {
       method: "POST",
       headers,
+      credentials: "include",
       body: JSON.stringify({ userId, fileName, fileSize, mimeType }),
     });
     const data = await res.json().catch(() => ({}));
@@ -46,6 +48,7 @@ export async function saveVaultFileMetadata(userId: string, file: VaultFile): Pr
     const res = await fetch(`${API_BASE_URL}/api/vault/files`, {
       method: "POST",
       headers,
+      credentials: "include",
       body: JSON.stringify({ userId, file }),
     });
     return res.ok;
@@ -60,6 +63,7 @@ export async function getVaultDownloadUrl(fileKey: string): Promise<string | nul
     const res = await fetch(`${API_BASE_URL}/api/vault/download-url/${encodeURIComponent(fileKey)}`, {
       method: "GET",
       headers,
+      credentials: "include",
     });
     if (!res.ok) return null;
     const data = await res.json();
@@ -79,6 +83,7 @@ export async function toggleVaultFileTrash(
     const res = await fetch(`${API_BASE_URL}/api/vault/files/trash`, {
       method: "PATCH",
       headers,
+      credentials: "include",
       body: JSON.stringify({
         userId,
         fileId,
@@ -102,6 +107,7 @@ export async function deleteVaultFilePermanently(
     await fetch(`${API_BASE_URL}/api/vault/file/${encodeURIComponent(fileKey)}`, {
       method: "DELETE",
       headers,
+      credentials: "include",
     }).catch(() => {});
 
     const res = await fetch(
@@ -109,6 +115,7 @@ export async function deleteVaultFilePermanently(
       {
         method: "DELETE",
         headers,
+      credentials: "include",
       },
     );
     return res.ok;

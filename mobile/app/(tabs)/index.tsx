@@ -10,8 +10,8 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useUser } from "@clerk/clerk-expo";
 import { useRouter } from "expo-router";
+import { authClient } from "../../src/lib/auth-client";
 import * as DocumentPicker from "expo-document-picker";
 import * as FileSystem from "expo-file-system";
 import * as Haptics from "expo-haptics";
@@ -40,7 +40,8 @@ import {
 import type { Syllabus } from "@shared/types";
 
 export default function DashboardScreen() {
-  const { user } = useUser();
+  const { data: sessionData } = authClient.useSession();
+  const user = sessionData?.user;
   const router = useRouter();
   const {
     syllabuses,
@@ -207,7 +208,7 @@ export default function DashboardScreen() {
         <View className="flex-row items-center justify-between">
           <View>
             <Text className="text-xs font-semibold text-muted uppercase tracking-wider">
-              {greeting}, {user?.firstName || "Scholar"}
+              {greeting}, {user?.name?.split(" ")[0] || "Scholar"}
             </Text>
             <Text className="text-2xl font-black text-ink tracking-tight mt-0.5">
               Nocus Workspace

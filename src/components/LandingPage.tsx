@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { SignIn, SignUp } from "@clerk/react";
-import { dark } from "@clerk/themes";
+import BetterAuthForm from "./BetterAuthForm";
 import {
   motion,
   useScroll,
@@ -420,63 +419,9 @@ export default function LandingPage() {
                 </button>
               </div>
 
-              {/* Clerk Sign In / Sign Up Component */}
-              <div className="w-full flex justify-center">
-                {authMode === "sign-in" ? (
-                  <SignIn 
-                    routing="hash"
-                    appearance={{
-                      baseTheme: dark,
-                      layout: {
-                        logoPlacement: "none",
-                        socialButtonsPlacement: "top",
-                        showOptionalFields: false,
-                      },
-                      variables: {
-                        colorPrimary: "#4F46E5",
-                        colorBackground: "#0E0C22",
-                        colorInputBackground: "#13112A",
-                        borderRadius: "1rem",
-                      },
-                      elements: {
-                        footer: "hidden",
-                        footerAction: "hidden",
-                        footerPages: "hidden",
-                        footerPagesLink: "hidden",
-                        logoBox: "hidden",
-                        logoImage: "hidden",
-                        headerSubtitle: "hidden",
-                      },
-                    } as any}
-                  />
-                ) : (
-                  <SignUp 
-                    routing="hash"
-                    appearance={{
-                      baseTheme: dark,
-                      layout: {
-                        logoPlacement: "none",
-                        socialButtonsPlacement: "top",
-                        showOptionalFields: false,
-                      },
-                      variables: {
-                        colorPrimary: "#4F46E5",
-                        colorBackground: "#0E0C22",
-                        colorInputBackground: "#13112A",
-                        borderRadius: "1rem",
-                      },
-                      elements: {
-                        footer: "hidden",
-                        footerAction: "hidden",
-                        footerPages: "hidden",
-                        footerPagesLink: "hidden",
-                        logoBox: "hidden",
-                        logoImage: "hidden",
-                        headerSubtitle: "hidden",
-                      },
-                    } as any}
-                  />
-                )}
+              {/* Better Auth Sign In / Sign Up Form */}
+              <div className="w-full">
+                <BetterAuthForm mode={authMode} />
               </div>
             </motion.div>
           </div>
@@ -986,7 +931,7 @@ export default function LandingPage() {
                   <span className="text-slate-300 font-medium">Turso Encrypted Cloud Sync</span>
                 </li>
                 <li>
-                  <span className="text-slate-300 font-medium">Clerk Enterprise Auth</span>
+                  <span className="text-slate-300 font-medium">Better Auth Security</span>
                 </li>
                 <li>
                   <span className="text-slate-300 font-medium">Student Confidentiality</span>

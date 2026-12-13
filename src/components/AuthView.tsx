@@ -1,7 +1,6 @@
 import React, { useState } from "react";
-import { SignIn, SignUp } from "@clerk/react";
-import { dark } from "@clerk/themes";
 import { motion } from "motion/react";
+import BetterAuthForm from "./BetterAuthForm";
 
 interface AuthViewProps {
   onShowLanding?: () => void;
@@ -69,68 +68,14 @@ export default function AuthView({ onShowLanding }: AuthViewProps) {
           </button>
         </div>
 
-        {/* Clerk Sign In / Sign Up component */}
+        {/* Better Auth Sign In / Sign Up Card */}
         <motion.div 
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.2, duration: 0.5 }}
-          className="w-full flex justify-center"
+          className="w-full bg-[#0E0C22]/90 border border-white/15 rounded-3xl p-6 shadow-2xl backdrop-blur-xl"
         >
-          {mode === "sign-in" ? (
-            <SignIn 
-              routing="hash"
-              appearance={{
-                baseTheme: dark,
-                layout: {
-                  logoPlacement: "none",
-                  socialButtonsPlacement: "top",
-                  showOptionalFields: false,
-                },
-                variables: {
-                  colorPrimary: "#4F46E5",
-                  colorBackground: "#0E0C22",
-                  colorInputBackground: "#13112A",
-                  borderRadius: "1rem",
-                },
-                elements: {
-                  footer: "hidden",
-                  footerAction: "hidden",
-                  footerPages: "hidden",
-                  footerPagesLink: "hidden",
-                  logoBox: "hidden",
-                  logoImage: "hidden",
-                  headerSubtitle: "hidden",
-                },
-              } as any}
-            />
-          ) : (
-            <SignUp 
-              routing="hash"
-              appearance={{
-                baseTheme: dark,
-                layout: {
-                  logoPlacement: "none",
-                  socialButtonsPlacement: "top",
-                  showOptionalFields: false,
-                },
-                variables: {
-                  colorPrimary: "#4F46E5",
-                  colorBackground: "#0E0C22",
-                  colorInputBackground: "#13112A",
-                  borderRadius: "1rem",
-                },
-                elements: {
-                  footer: "hidden",
-                  footerAction: "hidden",
-                  footerPages: "hidden",
-                  footerPagesLink: "hidden",
-                  logoBox: "hidden",
-                  logoImage: "hidden",
-                  headerSubtitle: "hidden",
-                },
-              } as any}
-            />
-          )}
+          <BetterAuthForm mode={mode} />
         </motion.div>
 
         {/* Toggle Mode Link */}

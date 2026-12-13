@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { useAuth, useUser } from "@clerk/clerk-expo";
 import type { KeepNote, Syllabus } from "@shared/types";
+import { authClient } from "../lib/auth-client";
 import {
   fetchSyllabusesFromApi,
   loadCachedSyllabuses,
@@ -30,9 +30,10 @@ interface SyllabusContextValue {
 const SyllabusContext = createContext<SyllabusContextValue | null>(null);
 
 export function SyllabusProvider({ children }: { children: React.ReactNode }) {
-  const { isSignedIn, getToken } = useAuth();
-  const { user } = useUser();
-  const userId = user?.id ?? "";
+  const { data: sessionData } = authClient.useSession();
+  const isSignedIn = !!sessionData?.user;
+  const userId = sessionData?.user?.id ?? "";
+  const sessionToken = sessionData?.session?.token ?? null;
 
   const [syllabuses, setSyllabuses] = useState<Syllabus[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -40,8 +41,8 @@ export function SyllabusProvider({ children }: { children: React.ReactNode }) {
   const [syncing, setSyncing] = useState(false);
 
   useEffect(() => {
-    setMobileAuthTokenGetter(getToken);
-  }, [getToken]);
+    setMobileAuthTokenGetter(async () => sessionToken);
+  }, [sessionToken]);
 
   const refreshSyllabuses = useCallback(async () => {
     if (!isSignedIn || !userId) {

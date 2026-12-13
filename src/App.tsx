@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useUser, useClerk, useAuth } from "@clerk/react";
+import { authClient } from "./lib/auth-client";
 import { 
   loadUserSyllabusesFromTurso, 
   syncSyllabusToTurso, 
@@ -69,42 +69,45 @@ import HelpSupportView from "./components/HelpSupportView";
 import VaultView from "./components/VaultView";
 
 export default function App() {
-  const { user: clerkUser, isLoaded: clerkLoaded } = useUser();
-  const { getToken } = useAuth();
-  const clerk = useClerk();
+  const { data: sessionData, isPending: sessionPending } = authClient.useSession() as {
+    data: { user?: any; session?: { token?: string } } | null;
+    isPending: boolean;
+  };
+  const sessionUser = sessionData?.user ?? null;
+  const sessionToken = sessionData?.session?.token ?? null;
   const [authTimedOut, setAuthTimedOut] = useState(false);
 
   useEffect(() => {
-    setAuthTokenGetter(async () => {
-      try {
-        return await getToken();
-      } catch {
-        return null;
-      }
-    });
-  }, [getToken]);
+    setAuthTokenGetter(async () => sessionToken);
+  }, [sessionToken]);
 
   useEffect(() => {
-    // Release loading screen after 1.2s max if Clerk is still connecting/blocked
+    // Release loading screen after 1.2s max if session check is still connecting
     const timer = setTimeout(() => {
       setAuthTimedOut(true);
     }, 1200);
     return () => clearTimeout(timer);
   }, []);
 
-  const authLoading = !clerkLoaded && !authTimedOut;
+  const authLoading = sessionPending && !authTimedOut;
 
-  const user = clerkUser
+  const user = sessionUser
     ? {
-        ...clerkUser,
-        id: clerkUser.id,
-        email: clerkUser.primaryEmailAddress?.emailAddress || "",
-        displayName: clerkUser.fullName || clerkUser.firstName || clerkUser.username || "Scholar",
-        fullName: clerkUser.fullName || clerkUser.firstName || "Scholar",
-        createdAt: clerkUser.createdAt ? new Date(clerkUser.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : "Active Semester",
+        ...sessionUser,
+        id: sessionUser.id,
+        email: sessionUser.email || "",
+        displayName: sessionUser.name || sessionUser.email?.split("@")[0] || "Scholar",
+        fullName: sessionUser.name || "Scholar",
+        createdAt: sessionUser.createdAt
+          ? new Date(sessionUser.createdAt).toLocaleDateString("en-US", {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            })
+          : "Active Semester",
         user_metadata: {
-          full_name: clerkUser.fullName || clerkUser.firstName || "Scholar",
-          avatar_url: clerkUser.imageUrl || "",
+          full_name: sessionUser.name || "Scholar",
+          avatar_url: sessionUser.image || "",
         },
       }
     : null;
@@ -1274,12 +1277,12 @@ export default function App() {
 
   // Monitor Authentication state and load syllabuses for logged-in user
   useEffect(() => {
-    if (!clerkLoaded) return;
+    if (sessionPending) return;
 
     if (user?.id) {
       loadSyllabusesFromDatabase(user.id);
     }
-  }, [clerkLoaded, user?.id]);
+  }, [sessionPending, user?.id]);
 
   // Keep phone and laptop seamlessly synchronized in real-time
   useEffect(() => {
@@ -1856,7 +1859,7 @@ export default function App() {
   // Logout
   const handleLogout = async () => {
     try {
-      await clerk.signOut();
+      await authClient.signOut({});
       setSyllabuses([]);
       setCurrentSyllabus(null);
       localStorage.removeItem("activeSyllabusId");
