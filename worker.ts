@@ -302,7 +302,10 @@ export default {
     if (url.pathname.startsWith("/api/auth")) {
       const auth = await getWorkerAuth(env, request.url);
       if (!auth) {
-        return jsonResponse({ error: "Auth database service unavailable." }, 503);
+        return jsonResponse(
+          { error: "Auth database service unavailable. Check TURSO_DATABASE_URL and TURSO_AUTH_TOKEN secrets." },
+          503,
+        );
       }
       const res = await auth.handler(request);
       const origin = request.headers.get("Origin");
