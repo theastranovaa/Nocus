@@ -1,5 +1,5 @@
 import React from "react";
-import { CheckCircle2, Clock, BookOpen, Calendar, ChevronRight, ChevronDown, ListTodo, FileText, ArrowRight, Activity, Bell, Sparkles, RefreshCw, GraduationCap, Plus, Check, ChevronLeft, Pencil, X, Undo, Trash2 } from "lucide-react";
+import { CheckCircle2, Clock, BookOpen, Calendar, ChevronRight, ChevronDown, ListTodo, FileText, ArrowRight, Activity, Bell, Sparkles, RefreshCw, GraduationCap, Plus, Check, ChevronLeft, Pencil, X, Undo, Trash2, Zap, Hourglass } from "lucide-react";
 import { Syllabus } from "../types";
 import { motion } from "motion/react";
 
@@ -785,7 +785,7 @@ export default function DashboardView({
         <div className="relative flex flex-row justify-between items-center gap-4">
           <div className="space-y-1 min-w-0 flex-1">
             <h1 className="text-lg sm:text-2xl md:text-3xl font-bold font-serif tracking-tight text-ink-app leading-tight">
-              {greeting.greetingText}, <span className="text-primary-app">{displayName}</span>!
+              {greeting.greetingText}, <span className="text-primary-app">{displayName}</span> !
             </h1>
             {syllabus?.examDate && (
               <div className="pt-0.5 sm:pt-1">
@@ -818,11 +818,12 @@ export default function DashboardView({
         const stripeColor = getStripeColor(nextTask.statusColor);
         return (
           <div 
-            className="relative bg-surface-app border border-hairline-soft-app rounded-2xl p-4 sm:p-6 md:p-8 overflow-hidden border-l-4 shadow-signature transition-all flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6"
-            style={{ borderLeftColor: stripeColor }}
+            className="relative liquid-glass rounded-2xl p-4 sm:p-6 md:p-8 overflow-hidden border-l-4 transition-all flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6"
+            style={{
+              borderLeftColor: "#E5C17B",
+              background: "radial-gradient(circle at 85% 50%, rgba(229, 193, 123, 0.14), transparent 60%), rgba(18, 18, 22, 0.56)",
+            }}
           >
-            {/* Extremely faint oversized icon tucked into the bottom right corner */}
-            <BookOpen className="absolute -right-8 -bottom-8 w-48 h-48 text-ink-app/[0.02] pointer-events-none transform -rotate-12" />
 
             <div className="relative space-y-1.5 flex-1 min-w-0">
               <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-widest text-muted-soft-app block leading-none">
@@ -873,30 +874,53 @@ export default function DashboardView({
         );
       })() : (
         <div 
-          className="relative bg-surface-app rounded-2xl p-4 sm:p-6 md:p-8 overflow-hidden border-l-4 shadow-signature transition-all"
-          style={{ borderLeftColor: "var(--status-complete)" }}
+          className="relative liquid-glass rounded-2xl p-4 sm:p-6 md:p-8 overflow-hidden border-l-4 transition-all"
+          style={{
+            borderLeftColor: "#E5C17B",
+            background: "radial-gradient(circle at 85% 50%, rgba(229, 193, 123, 0.14), transparent 60%), rgba(18, 18, 22, 0.56)",
+          }}
         >
-          <BookOpen className="absolute -right-8 -bottom-8 w-48 h-48 text-ink-app/[0.02] pointer-events-none transform -rotate-12" />
           <div className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6">
             <div>
-              <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-widest text-muted-soft-app block leading-none">Next Up</span>
-              <h2 className="font-serif text-lg sm:text-xl md:text-[26px] font-medium tracking-tight text-ink-app mt-1.5 sm:mt-2 leading-tight">
+              <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-widest text-white/[0.55] block leading-none">Next Up</span>
+              <h2 className="font-sans text-lg sm:text-xl md:text-[26px] font-bold tracking-tight text-white mt-1.5 sm:mt-2 leading-tight">
                 All caught up!
               </h2>
-              <p className="text-[11px] sm:text-xs text-muted-app font-medium mt-1">You have no pending tasks. Enjoy your study-free momentum!</p>
+              <p className="text-[11px] sm:text-xs text-white/[0.58] font-medium mt-1">You have no pending tasks. Enjoy your study-free momentum!</p>
             </div>
-            <button
-              onClick={() => onNavigate("checklist")}
-              className={`w-full sm:w-auto px-5 py-2.5 h-10 rounded-full bg-gradient-to-r ${theme.bgGradient} hover:brightness-110 text-white font-bold text-xs sm:text-sm active:scale-[0.96] transition-all duration-150 cursor-pointer`}
-            >
-              Open Checklist
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              {syllabus?.examDate && (() => {
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const exam = new Date(syllabus.examDate);
+                exam.setHours(0, 0, 0, 0);
+                const diffDays = Math.ceil((exam.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+                const label = diffDays > 0 ? `${diffDays}d to exam` : diffDays === 0 ? "Exam Today" : "Exam Passed";
+                return (
+                  <span className="inline-flex items-center gap-1.5 px-3.5 py-2 h-10 rounded-full bg-white/[0.06] border border-white/[0.12] text-xs font-semibold text-white whitespace-nowrap">
+                    <Clock className="w-3.5 h-3.5" style={{ color: "#E5C17B" }} />
+                    <span>{label}</span>
+                  </span>
+                );
+              })()}
+              <button
+                onClick={() => onNavigate("checklist")}
+                className="w-full sm:w-auto px-5 py-2.5 h-10 rounded-full font-bold text-xs sm:text-sm active:scale-[0.96] hover:brightness-105 transition-all duration-150 cursor-pointer"
+                style={{
+                  background: "linear-gradient(135deg, #F3D59B 0%, #D4A857 100%)",
+                  color: "#0A0A0C",
+                  boxShadow: "0 8px 24px rgba(229, 193, 123, 0.22)",
+                }}
+              >
+                Open Checklist
+              </button>
+            </div>
           </div>
         </div>
       )}
 
       {/* 3. Standalone Subject Switcher Bar - Compact & Elegant */}
-      <div className="flex flex-row items-center justify-between gap-3 p-3.5 bg-surface-app border border-hairline-soft-app rounded-xl relative z-20 w-full min-w-0">
+      <div className="flex flex-row items-center justify-between gap-3 p-3.5 bg-surface-app border border-hairline-soft-app rounded-xl relative z-40 w-full min-w-0">
         <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
           <div className="p-1.5 rounded-lg bg-primary-soft-app/30 text-primary-app shrink-0">
             <GraduationCap className="w-4 h-4" />
@@ -928,7 +952,7 @@ export default function DashboardView({
 
           {/* Switch Subject Dropdown Menu */}
           {showDropdown && syllabuses && syllabuses.length > 0 && (
-            <div className="absolute right-0 top-full mt-2 w-64 bg-surface-app border border-hairline-app rounded-2xl shadow-xl py-2 z-50">
+            <div className="absolute right-0 top-full mt-2 w-64 glass-popover-solid rounded-2xl py-2 z-[9999]">
               <div className="px-3.5 py-1.5 border-b border-hairline-soft-app flex items-center justify-between">
                 <p className="text-[10px] font-bold text-muted-soft-app uppercase tracking-wider">
                   Switch Active Subject
@@ -1040,20 +1064,20 @@ export default function DashboardView({
             title: "In Progress",
             count: inProgressCount,
             label: "Topics Active",
-            icon: Clock,
+            icon: Zap,
             progress: totalCount > 0 ? Math.round((inProgressCount / totalCount) * 100) : 0,
-            colorClass: "text-sky-600 dark:text-sky-400",
-            bgClass: "bg-sky-50 dark:bg-sky-950/30 border border-sky-100 dark:border-sky-900/10"
+            colorClass: "text-[#E5C17B]",
+            bgClass: "bg-white/[0.05] border border-white/[0.12]"
           },
           {
             id: "pending",
             title: "Pending",
             count: pendingCount,
             label: "Topics Remaining",
-            icon: Clock,
+            icon: Hourglass,
             progress: totalCount > 0 ? Math.round((pendingCount / totalCount) * 100) : 0,
-            colorClass: "text-slate-500 dark:text-slate-400",
-            bgClass: "bg-slate-50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800/40"
+            colorClass: "text-white",
+            bgClass: "bg-white/[0.05] border border-white/[0.12]"
           },
           {
             id: "total",
@@ -1070,34 +1094,52 @@ export default function DashboardView({
           return (
             <div 
               key={card.id} 
-              className="bg-surface-app border border-hairline-soft-app rounded-2xl p-4 flex flex-col justify-between h-[130px] transition-all hover:border-hairline-app"
+              className="group relative overflow-hidden liquid-glass rounded-2xl p-4 flex flex-col justify-between h-[130px] transition-all"
             >
-              <div className="flex items-start justify-between">
+              {/* Soft warm radial ambient glow on hover (and subtly on completed) */}
+              <div
+                className={`absolute inset-0 pointer-events-none transition-opacity duration-300 ${
+                  card.id === "completed" ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+                }`}
+                style={{
+                  background: "radial-gradient(circle at top right, rgba(229, 193, 123, 0.08), transparent 70%)",
+                }}
+              />
+              <div className="relative z-10 flex items-start justify-between">
                 <div>
-                  <span className="text-[10px] font-bold text-muted-soft-app uppercase tracking-wider">{card.title}</span>
-                  <span className="text-2.5xl font-bold text-ink-app block font-serif mt-1">{card.count}</span>
+                  <span className="text-[10px] font-bold text-white/[0.58] uppercase tracking-wider">{card.title}</span>
+                  <span className="text-2.5xl font-bold text-white block font-sans mt-1">{card.count}</span>
                 </div>
-                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${card.bgClass} ${card.colorClass}`}>
-                  <CardIcon className="w-4.5 h-4.5" />
+                <div
+                  className="w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105"
+                  style={{
+                    background: "rgba(229, 193, 123, 0.1)",
+                    border: "1px solid rgba(229, 193, 123, 0.25)",
+                  }}
+                >
+                  <CardIcon className="w-4.5 h-4.5" style={{ color: "#E5C17B" }} />
                 </div>
               </div>
               <div className="space-y-1">
-                <div className="flex items-center justify-between text-[9px] font-bold text-muted-soft-app">
+                <div className="flex items-center justify-between text-[9px] font-bold text-white/[0.58]">
                   <span>{card.label}</span>
                   <span>{card.progress}%</span>
                 </div>
-                <div className="w-full h-1 bg-card-app rounded-full overflow-hidden">
+                <div
+                  className="w-full overflow-hidden rounded-full"
+                  style={{ height: "4px", background: "rgba(255, 255, 255, 0.08)" }}
+                >
                   <div 
-                    className={`h-full rounded-full ${
-                      card.id === "completed" 
-                        ? theme.bgFilled || "bg-primary-app" 
-                        : card.id === "in-progress" 
-                        ? "bg-sky-500 dark:bg-sky-400" 
-                        : card.id === "pending" 
-                        ? "bg-slate-300 dark:bg-slate-500" 
-                        : "bg-primary-app"
-                    }`} 
-                    style={{ width: `${card.progress}%` }} 
+                    className="h-full rounded-full transition-all duration-300"
+                    style={{
+                      width: `${card.progress}%`,
+                      background:
+                        card.id === "pending"
+                          ? "rgba(255, 255, 255, 0.22)"
+                          : card.id === "in-progress"
+                          ? "#FFFFFF"
+                          : "linear-gradient(90deg, #D4A857 0%, #F3D59B 100%)",
+                    }}
                   />
                 </div>
               </div>
@@ -1109,36 +1151,39 @@ export default function DashboardView({
       {/* Middle Grid: Overall Progress Chart & Upcoming Tasks */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
         {/* Overall Progress Donut Chart */}
-        <div className="bg-surface-app border border-hairline-soft-app rounded-[24px] p-6 flex flex-col justify-between transition-all hover:border-hairline-app lg:col-span-2 min-h-[300px]">
+        <div className="liquid-glass rounded-[24px] p-6 flex flex-col justify-between transition-all lg:col-span-2 min-h-[300px]">
           <div>
-            <h3 className="text-sm font-bold text-ink-app font-display tracking-tight mb-4">
+            <h3 className="text-sm font-bold text-white font-sans tracking-tight mb-4">
               Overall Progress
             </h3>
 
             {/* Circular Chart Container */}
-            <div className="flex items-center justify-center py-4">
-              <div className="relative w-36 h-36 flex items-center justify-center">
+            <div className="flex items-center justify-center py-4 bg-transparent border-0 shadow-none">
+              <div className="relative w-36 h-36 flex items-center justify-center bg-transparent border-0 shadow-none">
                 {/* SVG Donut */}
-                <svg className="w-full h-full transform -rotate-90 drop-shadow-[0_2px_10px_rgba(0,0,0,0.06)] dark:drop-shadow-[0_4px_20px_rgba(0,0,0,0.25)]" viewBox="0 0 120 120">
-                  {/* Base grey background ring */}
+                <svg
+                  className="w-full h-full transform -rotate-90 overflow-visible bg-transparent border-0 shadow-none"
+                  viewBox="0 0 120 120"
+                  style={{ background: "transparent", border: "none", boxShadow: "none" }}
+                >
+                  {/* Base smoked ring */}
                   <circle
                     cx="60"
                     cy="60"
                     r={radius}
                     fill="transparent"
-                    stroke="var(--hairline-soft)"
+                    stroke="rgba(255, 255, 255, 0.08)"
                     strokeWidth={strokeWidth}
                   />
 
-                  {/* Pending Segment (Slate/Gray) */}
+                  {/* Pending Segment (Smoked Grey) */}
                   {pendingPct > 0 && (
                     <motion.circle
                       cx="60"
                       cy="60"
                       r={radius}
                       fill="transparent"
-                      stroke="currentColor"
-                      className="text-slate-300 dark:text-slate-600 stroke-current"
+                      stroke="rgba(255, 255, 255, 0.22)"
                       strokeWidth={strokeWidth}
                       strokeLinecap="round"
                       strokeDasharray={`${Math.max(0, pendingStroke - gapLength)} ${circumference}`}
@@ -1148,15 +1193,14 @@ export default function DashboardView({
                     />
                   )}
 
-                  {/* In Progress Segment (Sky Blue) */}
+                  {/* In Progress Segment (Pure Crisp White) */}
                   {inProgressPct > 0 && (
                     <motion.circle
                       cx="60"
                       cy="60"
                       r={radius}
                       fill="transparent"
-                      stroke="currentColor"
-                      className="text-sky-500 dark:text-sky-400 stroke-current"
+                      stroke="#FFFFFF"
                       strokeWidth={strokeWidth}
                       strokeLinecap="round"
                       strokeDasharray={`${Math.max(0, inProgressStroke - gapLength)} ${circumference}`}
@@ -1166,14 +1210,14 @@ export default function DashboardView({
                     />
                   )}
 
-                  {/* Completed Segment (Dynamic Theme Hex Color) */}
+                  {/* Completed Segment (Warm Champagne Gold) */}
                   {completedPct > 0 && (
                     <motion.circle
                       cx="60"
                       cy="60"
                       r={radius}
                       fill="transparent"
-                      stroke={theme.hex}
+                      stroke="#E5C17B"
                       strokeWidth={strokeWidth}
                       strokeLinecap="round"
                       strokeDasharray={`${Math.max(0, completedStroke - gapLength)} ${circumference}`}
@@ -1186,10 +1230,10 @@ export default function DashboardView({
 
                 {/* Inner Text Overlay */}
                 <div className="absolute flex flex-col items-center justify-center text-center">
-                  <span className="text-2xl font-black text-ink-app font-display leading-none">
+                  <span className="text-2xl font-black text-white font-sans leading-none">
                     {completedPct}%
                   </span>
-                  <span className="text-[10px] font-bold text-muted-soft-app uppercase tracking-widest mt-1">
+                  <span className="text-[10px] font-bold text-white/[0.58] uppercase tracking-widest mt-1">
                     Completed
                   </span>
                 </div>
@@ -1198,33 +1242,33 @@ export default function DashboardView({
           </div>
 
           {/* Legend items with dots */}
-          <div className="grid grid-cols-3 gap-2 border-t border-hairline-soft-app pt-4 mt-2">
+          <div className="grid grid-cols-3 gap-2 border-t border-white/[0.08] pt-4 mt-2">
             <div className="flex flex-col items-center justify-center text-center">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-body-app">
-                <span className="w-2 h-2 rounded-full inline-block shrink-0" style={{ backgroundColor: theme.hex }} />
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-white">
+                <span className="w-2.5 h-2.5 rounded-full inline-block shrink-0" style={{ backgroundColor: "#E5C17B" }} />
                 <span>Completed</span>
               </div>
-              <span className="text-xs font-bold text-muted-app mt-0.5">{completedPct}%</span>
+              <span className="text-xs font-bold text-white/[0.58] mt-0.5">{completedPct}%</span>
             </div>
             <div className="flex flex-col items-center justify-center text-center">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-body-app">
-                <span className="w-2.5 h-2.5 rounded-full inline-block shrink-0 bg-sky-500 dark:bg-sky-400" />
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-white">
+                <span className="w-2.5 h-2.5 rounded-full inline-block shrink-0" style={{ backgroundColor: "#FFFFFF" }} />
                 <span>In Progress</span>
               </div>
-              <span className="text-xs font-bold text-muted-app mt-0.5">{inProgressPct}%</span>
+              <span className="text-xs font-bold text-white/[0.58] mt-0.5">{inProgressPct}%</span>
             </div>
             <div className="flex flex-col items-center justify-center text-center">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-body-app">
-                <span className="w-2.5 h-2.5 rounded-full inline-block shrink-0 bg-slate-300 dark:bg-slate-500" />
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-white">
+                <span className="w-2.5 h-2.5 rounded-full inline-block shrink-0" style={{ backgroundColor: "rgba(255, 255, 255, 0.22)" }} />
                 <span>Pending</span>
               </div>
-              <span className="text-xs font-bold text-muted-app mt-0.5">{pendingPct}%</span>
+              <span className="text-xs font-bold text-white/[0.58] mt-0.5">{pendingPct}%</span>
             </div>
           </div>
         </div>
 
         {/* Upcoming Tasks List */}
-        <div className="bg-surface-app border border-hairline-soft-app rounded-[24px] p-6 flex flex-col justify-between transition-all hover:border-hairline-app lg:col-span-3 min-h-[300px]">
+        <div className="liquid-glass rounded-[24px] p-6 flex flex-col justify-between transition-all lg:col-span-3 min-h-[300px]">
           <div>
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-sm font-bold text-ink-app font-display tracking-tight">
@@ -1255,8 +1299,16 @@ export default function DashboardView({
             {/* List */}
             <div className="space-y-5">
               {upcomingTasks.length === 0 ? (
-                <div className="text-center py-12 px-4">
-                  <p className="text-xs text-muted-soft-app font-medium">No upcoming tasks scheduled.</p>
+                <div className="text-center py-10 px-4 space-y-3">
+                  <p className="text-xs text-white/[0.58] font-medium">No upcoming tasks scheduled.</p>
+                  <button
+                    type="button"
+                    onClick={() => setShowScheduleModal(true)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/[0.07] hover:bg-[rgba(229,193,123,0.14)] border border-white/[0.14] hover:border-[rgba(229,193,123,0.35)] text-white text-xs font-semibold transition-all cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" style={{ color: "#E5C17B" }} />
+                    <span>Schedule Study Block</span>
+                  </button>
                 </div>
               ) : (() => {
                 const displayedTasks = upcomingTasks.slice(0, 4);
@@ -1490,7 +1542,7 @@ export default function DashboardView({
         >
           <div 
             id="edit-task-modal-card"
-            className="w-11/12 md:w-2/3 lg:max-w-lg bg-surface-app border border-hairline-app rounded-[24px] shadow-2xl overflow-visible animate-scale-in"
+            className="w-11/12 md:w-2/3 lg:max-w-lg glass-popover-solid rounded-[24px] overflow-visible animate-scale-in"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
@@ -1551,7 +1603,7 @@ export default function DashboardView({
                 />
                 {showUnitSuggestions && filteredUnits.length > 0 && (
                   <div 
-                    className="absolute z-50 left-0 right-0 mt-1 max-h-40 overflow-y-auto bg-surface-app border border-hairline-app rounded-xl shadow-xl divide-y divide-hairline-soft-app/50 scrollbar-none"
+                    className="absolute z-[9999] left-0 right-0 mt-1 max-h-40 overflow-y-auto glass-popover-solid rounded-xl divide-y divide-white/[0.08] scrollbar-none"
                     onMouseDown={(e) => e.preventDefault()}
                   >
                     {filteredUnits.map((name, idx) => (
@@ -1588,7 +1640,7 @@ export default function DashboardView({
                 />
                 {showTopicSuggestions && filteredTopics.length > 0 && (
                   <div 
-                    className="absolute z-50 left-0 right-0 mt-1 max-h-40 overflow-y-auto bg-surface-app border border-hairline-app rounded-xl shadow-xl divide-y divide-hairline-soft-app/50 scrollbar-none"
+                    className="absolute z-[9999] left-0 right-0 mt-1 max-h-40 overflow-y-auto glass-popover-solid rounded-xl divide-y divide-white/[0.08] scrollbar-none"
                     onMouseDown={(e) => e.preventDefault()}
                   >
                     {filteredTopics.map((name, idx) => (
@@ -1674,7 +1726,7 @@ export default function DashboardView({
         >
           <div 
             id="schedule-tasks-modal-card"
-            className="w-11/12 md:w-3/4 lg:max-w-xl bg-surface-app border border-hairline-app rounded-[24px] shadow-2xl overflow-hidden animate-scale-in flex flex-col max-h-[90vh]"
+            className="w-11/12 md:w-3/4 lg:max-w-xl glass-popover-solid rounded-[24px] overflow-hidden animate-scale-in flex flex-col max-h-[90vh]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
@@ -1788,7 +1840,7 @@ export default function DashboardView({
         >
           <div 
             id="upcoming-tasks-modal-card"
-            className="w-11/12 md:w-3/4 lg:max-w-xl bg-surface-app border border-hairline-app rounded-[24px] shadow-2xl overflow-hidden animate-scale-in flex flex-col max-h-[80vh]"
+            className="w-11/12 md:w-3/4 lg:max-w-xl glass-popover-solid rounded-[24px] overflow-hidden animate-scale-in flex flex-col max-h-[80vh]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
@@ -1818,8 +1870,16 @@ export default function DashboardView({
             {/* Modal Body */}
             <div className="p-6 overflow-y-auto space-y-5 flex-1">
               {upcomingTasks.length === 0 ? (
-                <div className="text-center py-12 px-4">
-                  <p className="text-xs text-muted-soft-app font-medium">No upcoming tasks scheduled.</p>
+                <div className="text-center py-10 px-4 space-y-3">
+                  <p className="text-xs text-white/[0.58] font-medium">No upcoming tasks scheduled.</p>
+                  <button
+                    type="button"
+                    onClick={() => setShowScheduleModal(true)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/[0.07] hover:bg-[rgba(229,193,123,0.14)] border border-white/[0.14] hover:border-[rgba(229,193,123,0.35)] text-white text-xs font-semibold transition-all cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" style={{ color: "#E5C17B" }} />
+                    <span>Schedule Study Block</span>
+                  </button>
                 </div>
               ) : (() => {
                 interface GroupedUnit {
@@ -1992,7 +2052,7 @@ export default function DashboardView({
         >
           <div 
             id="activity-history-modal-card"
-            className="w-11/12 md:w-3/4 lg:max-w-xl bg-surface-app border border-hairline-app rounded-[24px] shadow-2xl overflow-hidden animate-scale-in flex flex-col max-h-[80vh]"
+            className="w-11/12 md:w-3/4 lg:max-w-xl glass-popover-solid rounded-[24px] overflow-hidden animate-scale-in flex flex-col max-h-[80vh]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}

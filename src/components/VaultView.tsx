@@ -827,16 +827,22 @@ export default function VaultView({ user }: VaultViewProps) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
         
         {/* Header Left Card: Title, Subtitle & Upload Action */}
-        <div className="lg:col-span-8 bg-surface-app border border-hairline-app rounded-2xl px-5 py-3 sm:px-6 sm:py-3.5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="lg:col-span-8 liquid-glass rounded-2xl px-5 py-3.5 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-violet-500/10 text-violet-600 dark:text-violet-400 border border-violet-500/15 flex items-center justify-center shrink-0 shadow-xs">
-              <FileText className="w-5 h-5 stroke-1.75" />
+            <div
+              className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+              style={{
+                background: "rgba(255, 255, 255, 0.05)",
+                border: "1px solid rgba(229, 193, 123, 0.25)",
+              }}
+            >
+              <FileText className="w-5 h-5 stroke-1.75" style={{ color: "#E5C17B" }} />
             </div>
             <div className="min-w-0">
-              <h2 className="text-lg sm:text-xl font-bold text-ink-app font-serif leading-tight truncate">
+              <h2 className="text-lg sm:text-xl font-bold text-white font-sans leading-tight truncate">
                 {activeSubTab === "trash" ? "PDF Trash Bin" : "PDF Library"}
               </h2>
-              <p className="text-xs text-muted-soft-app font-medium mt-0.5 truncate">
+              <p className="text-xs text-white/[0.58] font-medium mt-0.5 truncate">
                 {activeSubTab === "trash" ? "Items in trash are auto-deleted after 7 days" : "Manage your study notes and documents"}
               </p>
             </div>
@@ -846,7 +852,7 @@ export default function VaultView({ user }: VaultViewProps) {
             {activeSubTab === "trash" && trashedFiles.length > 0 && (
               <button
                 onClick={handleEmptyTrash}
-                className="px-3.5 py-2 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 font-bold text-xs rounded-xl border border-rose-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="px-3.5 py-2 bg-white/[0.06] hover:bg-white/[0.12] text-white font-bold text-xs rounded-full border border-white/[0.14] transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Empty Trash</span>
@@ -857,27 +863,32 @@ export default function VaultView({ user }: VaultViewProps) {
               onClick={() => setShowUploadModal(true)}
               disabled={files.length >= MAX_VAULT_FILES}
               title={files.length >= MAX_VAULT_FILES ? "Limit reached (7 PDFs total including Trash). Empty trash to upload." : "Upload PDF"}
-              className="px-4 py-2 bg-violet-600 hover:bg-violet-700 active:scale-98 text-white font-bold text-xs rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0"
+              className="px-5 py-2.5 rounded-full font-bold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 shrink-0 hover:brightness-105 active:scale-95"
+              style={{
+                background: "linear-gradient(135deg, #F3D59B 0%, #D4A857 100%)",
+                color: "#0A0A0C",
+                boxShadow: "0 8px 24px rgba(229, 193, 123, 0.22)",
+              }}
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-3.5 h-3.5" style={{ color: "#0A0A0C" }} />
               <span>Upload PDF</span>
             </button>
           </div>
         </div>
 
         {/* Header Right Card: Storage Usage & Capacity Bar */}
-        <div className="lg:col-span-4 bg-surface-app border border-hairline-app rounded-2xl px-5 py-3 sm:px-6 sm:py-3.5 shadow-xs flex flex-col justify-center gap-2">
+        <div className="lg:col-span-4 liquid-glass rounded-2xl px-5 py-3.5 sm:px-6 sm:py-4 flex flex-col justify-center gap-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] font-bold text-muted-soft-app uppercase tracking-wider font-mono">
+            <span className="text-[10px] font-bold text-white/[0.58] uppercase tracking-wider font-mono">
               Total Storage Used
             </span>
             <div className="flex items-baseline gap-1.5">
-              <span className="text-sm font-black text-ink-app font-sans">
+              <span className="text-sm font-black text-white font-sans">
                 {files.length} / {MAX_VAULT_FILES}
               </span>
-              <span className="text-[10px] font-bold text-muted-soft-app">Total PDFs</span>
+              <span className="text-[10px] font-bold text-white/[0.58]">Total PDFs</span>
               {trashedFiles.length > 0 && (
-                <span className="text-[10px] font-bold text-rose-500 font-mono">
+                <span className="text-[10px] font-bold text-[#E5C17B] font-mono">
                   ({trashedFiles.length} in Trash)
                 </span>
               )}
@@ -885,13 +896,13 @@ export default function VaultView({ user }: VaultViewProps) {
           </div>
 
           <div className="flex items-center gap-2.5">
-            <div className="flex-1 h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden border border-hairline-soft-app">
+            <div className="flex-1 h-1.5 bg-white/[0.08] rounded-full overflow-hidden border border-white/[0.08]">
               <div 
-                className="h-full bg-gradient-to-r from-violet-600 to-indigo-500 rounded-full transition-all duration-500"
+                className="h-full bg-gradient-to-r from-[#F3D59B] to-[#D4A857] rounded-full transition-all duration-500"
                 style={{ width: `${usedPercent}%` }}
               />
             </div>
-            <span className="text-[10px] font-extrabold text-muted-app font-mono shrink-0">
+            <span className="text-[10px] font-extrabold text-white/[0.58] font-mono shrink-0">
               {usedPercent}%
             </span>
           </div>
@@ -913,7 +924,7 @@ export default function VaultView({ user }: VaultViewProps) {
         <div className="lg:col-span-3 space-y-5">
           
           {/* 1. Quick Filters Card (All Files, Recent, Favorites, Trash) */}
-          <div className="bg-surface-app border border-hairline-app rounded-2xl p-2.5 shadow-xs space-y-1">
+          <div className="liquid-glass rounded-2xl p-2.5 space-y-1">
             <button
               onClick={() => {
                 setActiveSubTab("all");
@@ -922,15 +933,21 @@ export default function VaultView({ user }: VaultViewProps) {
               }}
               className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 activeSubTab === "all" && activeFolder === "All"
-                  ? "bg-violet-500/10 text-violet-600 dark:text-violet-400 border border-violet-500/15"
-                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60"
+                  ? "bg-[rgba(229,193,123,0.14)] text-[#E5C17B] border border-[rgba(229,193,123,0.35)]"
+                  : "text-white/[0.72] hover:bg-white/[0.06] hover:text-white"
               }`}
             >
               <div className="flex items-center gap-2.5">
-                <BookOpen className="w-4 h-4 opacity-75" />
+                <BookOpen className="w-4 h-4 opacity-85" />
                 <span>All Files</span>
               </div>
-              <span className="text-[10px] font-mono font-bold bg-card-app px-2 py-0.5 rounded-full border border-hairline-soft-app">
+              <span
+                className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border ${
+                  activeSubTab === "all" && activeFolder === "All"
+                    ? "bg-[rgba(229,193,123,0.2)] text-[#E5C17B] border-[rgba(229,193,123,0.35)]"
+                    : "bg-white/[0.06] text-white/[0.58] border-white/[0.1]"
+                }`}
+              >
                 {activeFiles.length}
               </span>
             </button>
@@ -939,15 +956,15 @@ export default function VaultView({ user }: VaultViewProps) {
               onClick={() => setActiveSubTab("recent")}
               className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 activeSubTab === "recent"
-                  ? "bg-violet-500/10 text-violet-600 dark:text-violet-400 border border-violet-500/15"
-                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60"
+                  ? "bg-[rgba(229,193,123,0.14)] text-[#E5C17B] border border-[rgba(229,193,123,0.35)]"
+                  : "text-white/[0.72] hover:bg-white/[0.06] hover:text-white"
               }`}
             >
               <div className="flex items-center gap-2.5">
-                <Clock className="w-4 h-4 opacity-75" />
+                <Clock className="w-4 h-4 opacity-85" />
                 <span>Recent</span>
               </div>
-              <span className="text-[10px] font-mono font-bold text-muted-soft-app">
+              <span className="text-[10px] font-mono font-bold text-white/[0.58]">
                 {activeFiles.filter(f => new Date(f.createdAt) >= new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)).length}
               </span>
             </button>
@@ -956,15 +973,15 @@ export default function VaultView({ user }: VaultViewProps) {
               onClick={() => setActiveSubTab("favorites")}
               className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 activeSubTab === "favorites"
-                  ? "bg-violet-500/10 text-violet-600 dark:text-violet-400 border border-violet-500/15"
-                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60"
+                  ? "bg-[rgba(229,193,123,0.14)] text-[#E5C17B] border border-[rgba(229,193,123,0.35)]"
+                  : "text-white/[0.72] hover:bg-white/[0.06] hover:text-white"
               }`}
             >
               <div className="flex items-center gap-2.5">
-                <Star className="w-4 h-4 opacity-75 text-amber-500 fill-amber-500/20" />
+                <Star className="w-4 h-4 opacity-85" style={{ color: "#E5C17B" }} />
                 <span>Favorites</span>
               </div>
-              <span className="text-[10px] font-mono font-bold text-muted-soft-app">
+              <span className="text-[10px] font-mono font-bold text-white/[0.58]">
                 {activeFiles.filter(f => favorites.includes(f.id)).length}
               </span>
             </button>
@@ -974,16 +991,16 @@ export default function VaultView({ user }: VaultViewProps) {
               onClick={() => setActiveSubTab("trash")}
               className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 activeSubTab === "trash"
-                  ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/15"
-                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60"
+                  ? "bg-[rgba(229,193,123,0.14)] text-[#E5C17B] border border-[rgba(229,193,123,0.35)]"
+                  : "text-white/[0.72] hover:bg-white/[0.06] hover:text-white"
               }`}
             >
               <div className="flex items-center gap-2.5">
-                <Trash2 className="w-4 h-4 opacity-75 text-rose-500" />
+                <Trash2 className="w-4 h-4 opacity-85" />
                 <span>Trash</span>
               </div>
               <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full ${
-                trashedFiles.length > 0 ? "bg-rose-500/15 text-rose-600 dark:text-rose-400 font-extrabold" : "text-muted-soft-app"
+                trashedFiles.length > 0 ? "bg-[rgba(229,193,123,0.2)] text-[#E5C17B] font-extrabold" : "text-white/[0.58]"
               }`}>
                 {trashedFiles.length}
               </span>
@@ -991,17 +1008,17 @@ export default function VaultView({ user }: VaultViewProps) {
           </div>
 
           {/* 2. Folders List Section */}
-          <div className="bg-surface-app border border-hairline-app rounded-2xl p-4 shadow-xs space-y-3">
-            <div className="flex items-center justify-between border-b border-hairline-soft-app pb-2">
-              <span className="text-[10px] font-extrabold text-muted-soft-app uppercase tracking-widest font-mono">
+          <div className="liquid-glass rounded-2xl p-4 space-y-3">
+            <div className="flex items-center justify-between border-b border-white/[0.08] pb-2">
+              <span className="text-[10px] font-extrabold text-white/[0.58] uppercase tracking-widest font-mono">
                 Folders
               </span>
               <button
                 type="button"
                 onClick={handleAddFolder}
-                className="flex items-center gap-1 text-[11px] font-bold text-violet-600 dark:text-violet-400 hover:underline cursor-pointer"
+                className="flex items-center gap-1 text-[11px] font-bold text-[#E5C17B] hover:underline cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="w-3.5 h-3.5" style={{ color: "#E5C17B" }} />
                 <span>New Folder</span>
               </button>
             </div>
@@ -1066,32 +1083,32 @@ export default function VaultView({ user }: VaultViewProps) {
                       onDoubleClick={(e) => handleStartEdit(folder, e)}
                       className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                         dragOverFolderId === folder.id
-                          ? "bg-violet-500/20 ring-2 ring-violet-500 text-violet-600"
+                          ? "bg-[rgba(229,193,123,0.2)] ring-2 ring-[#E5C17B] text-[#E5C17B]"
                           : isActive
-                          ? "bg-violet-500/10 text-violet-600 dark:text-violet-400 font-extrabold"
-                          : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/60"
+                          ? "bg-[rgba(229,193,123,0.14)] text-[#E5C17B] border border-[rgba(229,193,123,0.3)] font-extrabold"
+                          : "text-white/[0.72] hover:bg-white/[0.06] hover:text-white"
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <Folder className="w-4 h-4 text-violet-500 shrink-0" />
+                        <Folder className="w-4 h-4 shrink-0" style={{ color: isActive ? "#E5C17B" : "#FFFFFF" }} />
                         <span className="truncate max-w-[130px]" title={folderName}>{folderName}</span>
                       </div>
 
                       <div className="flex items-center gap-1 shrink-0">
-                        <span className="text-[10px] font-mono text-muted-soft-app group-hover:hidden">
+                        <span className="text-[10px] font-mono text-white/[0.58] group-hover:hidden">
                           {folderCount}
                         </span>
                         <div className="hidden group-hover:flex items-center gap-0.5">
                           <button
                             onClick={(e) => handleStartEdit(folder, e)}
-                            className="p-1 text-slate-400 hover:text-violet-600"
+                            className="p-1 text-white/[0.58] hover:text-[#E5C17B]"
                             title="Rename"
                           >
                             <Pencil className="w-3 h-3" />
                           </button>
                           <button
                             onClick={(e) => handleInitiateDeleteFolder(folder, e)}
-                            className="p-1 text-slate-400 hover:text-rose-500"
+                            className="p-1 text-white/[0.58] hover:text-white"
                             title="Delete"
                           >
                             <Trash2 className="w-3 h-3" />
@@ -1130,24 +1147,24 @@ export default function VaultView({ user }: VaultViewProps) {
         <div className="lg:col-span-9 space-y-5">
           
           {/* Filter & Toolbar Row (Search Bar + Sort + View Mode Switcher) */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-surface-app border border-hairline-app p-2.5 rounded-2xl shadow-xs">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 liquid-glass p-2.5 rounded-2xl">
             
-            {/* Search Input Box */}
+            {/* Pill-Shaped Search Input Box */}
             <div className="relative flex-1 min-w-0">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                <Search className="w-4 h-4" />
+              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none z-10">
+                <Search className="w-4 h-4 text-white" />
               </div>
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search files by name, tags, or description..."
-                className="w-full pl-10 pr-8 py-2 bg-transparent text-xs font-semibold text-ink-app placeholder-slate-400 focus:outline-hidden"
+                className="w-full pl-10 pr-9 py-2 rounded-full bg-white/[0.08] border border-white/[0.14] text-xs font-medium text-white placeholder:text-white/75 focus:outline-hidden"
               />
               {searchQuery && (
                 <button 
                   onClick={() => setSearchQuery("")} 
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600"
+                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-white/[0.58] hover:text-white"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -1158,12 +1175,12 @@ export default function VaultView({ user }: VaultViewProps) {
             <div className="flex items-center gap-2.5 shrink-0 self-end sm:self-auto">
               
               {/* Sort Dropdown */}
-              <div className="flex items-center gap-1.5 text-xs text-muted-soft-app font-medium bg-card-app px-3 py-1.5 rounded-xl border border-hairline-soft-app">
+              <div className="flex items-center gap-1.5 text-xs text-white/[0.58] font-medium bg-white/[0.06] px-3.5 py-1.5 rounded-full border border-white/[0.12]">
                 <span className="text-[11px]">Sort by</span>
                 <select
                   value={sortBy}
                   onChange={(e: any) => setSortBy(e.target.value)}
-                  className="bg-transparent font-bold text-ink-app focus:outline-hidden cursor-pointer text-xs"
+                  className="!bg-transparent !border-0 font-bold text-white focus:outline-hidden cursor-pointer text-xs"
                 >
                   <option value="newest">Newest</option>
                   <option value="oldest">Oldest</option>
@@ -1173,28 +1190,28 @@ export default function VaultView({ user }: VaultViewProps) {
               </div>
 
               {/* View Mode Switcher */}
-              <div className="bg-card-app p-1 rounded-xl border border-hairline-soft-app flex items-center gap-1">
+              <div className="bg-white/[0.06] p-1 rounded-full border border-white/[0.12] flex items-center gap-1">
                 <button
                   onClick={() => setViewMode("grid")}
-                  className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                  className={`p-1.5 rounded-full transition-all cursor-pointer ${
                     viewMode === "grid"
-                      ? "bg-violet-600 text-white shadow-xs"
-                      : "text-muted-soft-app hover:text-ink-app"
+                      ? "bg-[rgba(229,193,123,0.18)] text-[#E5C17B] border border-[rgba(229,193,123,0.4)]"
+                      : "text-white/[0.65] hover:text-white"
                   }`}
                   title="Grid View"
                 >
-                  <LayoutGrid className="w-4 h-4" />
+                  <LayoutGrid className="w-4 h-4" style={{ color: viewMode === "grid" ? "#E5C17B" : "#FFFFFF" }} />
                 </button>
                 <button
                   onClick={() => setViewMode("list")}
-                  className={`p-1.5 rounded-lg transition-all cursor-pointer ${
+                  className={`p-1.5 rounded-full transition-all cursor-pointer ${
                     viewMode === "list"
-                      ? "bg-violet-600 text-white shadow-xs"
-                      : "text-muted-soft-app hover:text-ink-app"
+                      ? "bg-[rgba(229,193,123,0.18)] text-[#E5C17B] border border-[rgba(229,193,123,0.4)]"
+                      : "text-white/[0.65] hover:text-white"
                   }`}
                   title="List View"
                 >
-                  <List className="w-4 h-4" />
+                  <List className="w-4 h-4" style={{ color: viewMode === "list" ? "#E5C17B" : "#FFFFFF" }} />
                 </button>
               </div>
 
@@ -1204,22 +1221,32 @@ export default function VaultView({ user }: VaultViewProps) {
 
           {/* Files Rendering Section */}
           {loading ? (
-            <div className="py-24 text-center space-y-3 bg-surface-app border border-hairline-app rounded-2xl">
-              <Loader2 className="w-8 h-8 animate-spin text-violet-600 mx-auto" />
-              <p className="text-xs text-muted-soft-app font-bold uppercase tracking-wider font-mono">
+            <div className="py-16 text-center space-y-3 liquid-glass rounded-2xl">
+              <Loader2 className="w-8 h-8 animate-spin mx-auto" style={{ color: "#E5C17B" }} />
+              <p className="text-xs text-white/[0.58] font-bold uppercase tracking-wider font-mono">
                 Loading PDF vault...
               </p>
             </div>
           ) : filteredFiles.length === 0 ? (
-            <div className="bg-surface-app border border-hairline-app rounded-2xl p-12 text-center space-y-4">
-              <div className="w-14 h-14 rounded-2xl bg-violet-500/10 text-violet-600 flex items-center justify-center mx-auto border border-violet-500/15">
-                {activeSubTab === "trash" ? <Trash2 className="w-6 h-6 stroke-1.5 text-rose-500" /> : <FileText className="w-6 h-6 stroke-1.5" />}
+            <div className="liquid-glass rounded-2xl py-10 px-6 sm:py-12 sm:px-10 text-center space-y-4">
+              <div
+                className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto"
+                style={{
+                  background: "rgba(255, 255, 255, 0.04)",
+                  border: "1px solid rgba(255, 255, 255, 0.1)",
+                }}
+              >
+                {activeSubTab === "trash" ? (
+                  <Trash2 className="w-6 h-6 stroke-1.5" style={{ color: "#E5C17B" }} />
+                ) : (
+                  <FileText className="w-6 h-6 stroke-1.5" style={{ color: "#E5C17B" }} />
+                )}
               </div>
               <div className="space-y-1">
-                <h4 className="text-sm font-bold text-ink-app">
+                <h4 className="text-sm font-bold text-white">
                   {activeSubTab === "trash" ? "Trash Bin is Empty" : "No PDF documents found"}
                 </h4>
-                <p className="text-xs text-muted-app max-w-sm mx-auto">
+                <p className="text-xs text-white/[0.58] max-w-sm mx-auto">
                   {activeSubTab === "trash"
                     ? "Deleted items will be safely stored here for 7 days before being automatically purged."
                     : activeFiles.length === 0
@@ -1231,7 +1258,7 @@ export default function VaultView({ user }: VaultViewProps) {
                 files.length >= MAX_VAULT_FILES ? (
                   <button
                     onClick={() => setActiveSubTab("trash")}
-                    className="px-5 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 font-bold text-xs rounded-xl cursor-pointer inline-flex items-center gap-1.5 border border-rose-500/30"
+                    className="px-5 py-2.5 bg-white/[0.08] hover:bg-white/[0.14] text-white font-bold text-xs rounded-full cursor-pointer inline-flex items-center gap-1.5 border border-white/[0.16]"
                   >
                     <Trash2 className="w-4 h-4" />
                     <span>Vault Full ({files.length} in Trash) • Empty Trash</span>
@@ -1239,9 +1266,14 @@ export default function VaultView({ user }: VaultViewProps) {
                 ) : (
                   <button
                     onClick={() => setShowUploadModal(true)}
-                    className="px-5 py-2.5 bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs rounded-xl cursor-pointer inline-flex items-center gap-1.5 shadow-md"
+                    className="px-6 py-2.5 font-bold text-xs rounded-full cursor-pointer inline-flex items-center gap-1.5 hover:brightness-105 active:scale-95 transition-all"
+                    style={{
+                      background: "linear-gradient(135deg, #F3D59B 0%, #D4A857 100%)",
+                      color: "#0A0A0C",
+                      boxShadow: "0 8px 24px rgba(229, 193, 123, 0.22)",
+                    }}
                   >
-                    <Plus className="w-4 h-4" />
+                    <Plus className="w-4 h-4" style={{ color: "#0A0A0C" }} />
                     <span>Upload First PDF</span>
                   </button>
                 )
@@ -1795,42 +1827,67 @@ export default function VaultView({ user }: VaultViewProps) {
       {/* Delete Folder Modal */}
       <AnimatePresence>
         {folderToDelete && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.95 }}
-              className="bg-surface-app border border-hairline-app p-6 rounded-[24px] shadow-2xl max-w-md w-full space-y-4 font-sans text-ink-app"
+              className="p-6 rounded-[20px] max-w-md w-full space-y-5 font-sans text-white"
+              style={{
+                background: "rgba(12, 12, 15, 0.96)",
+                backdropFilter: "blur(40px) saturate(160%)",
+                WebkitBackdropFilter: "blur(40px) saturate(160%)",
+                border: "1px solid rgba(255, 255, 255, 0.14)",
+                borderTopColor: "rgba(229, 193, 123, 0.3)",
+                boxShadow: "0 28px 60px rgba(0, 0, 0, 0.9)",
+              }}
             >
-              <div className="flex items-center gap-3 text-rose-500">
-                <div className="p-2.5 bg-rose-500/10 rounded-2xl">
-                  <Trash2 className="w-6 h-6" />
+              <div className="flex items-center gap-3.5">
+                <div
+                  className="p-2.5 rounded-2xl flex items-center justify-center shrink-0"
+                  style={{
+                    background: "rgba(255, 255, 255, 0.05)",
+                    border: "1px solid rgba(239, 68, 68, 0.28)",
+                  }}
+                >
+                  <Trash2 className="w-5 h-5" style={{ color: "#F87171" }} />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-ink-app">Delete Folder</h3>
-                  <p className="text-xs text-muted-soft-app font-medium">This action cannot be undone.</p>
+                  <h3 className="text-base font-bold text-white">Delete Folder</h3>
+                  <p className="text-xs text-white/[0.58] font-medium mt-0.5">This action cannot be undone.</p>
                 </div>
               </div>
 
-              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                Are you sure you want to delete folder <strong className="text-ink-app font-bold">"{folderToDelete.name}"</strong>
+              <p className="text-xs text-white/[0.72] leading-relaxed">
+                Are you sure you want to delete folder <strong className="text-white font-bold">"{folderToDelete.name}"</strong>
                 {files.filter((f) => f.folder === folderToDelete.name).length > 0 ? (
-                  <span className="text-rose-500 font-semibold"> and ALL {files.filter((f) => f.folder === folderToDelete.name).length} file(s) inside</span>
+                  <span className="text-[#F87171] font-semibold"> and ALL {files.filter((f) => f.folder === folderToDelete.name).length} file(s) inside</span>
                 ) : null}?
               </p>
 
-              <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-hairline-soft-app">
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-white/[0.08]">
                 <button
                   type="button"
                   onClick={() => setFolderToDelete(null)}
-                  className="px-4 py-2 text-xs font-bold text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-all cursor-pointer"
+                  className="text-xs font-semibold text-white rounded-full transition-all cursor-pointer hover:brightness-110"
+                  style={{
+                    padding: "10px 22px",
+                    background: "rgba(255, 255, 255, 0.07)",
+                    border: "1px solid rgba(255, 255, 255, 0.14)",
+                  }}
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={handleConfirmDeleteFolder}
-                  className="px-4 py-2 text-xs font-bold bg-rose-500 hover:bg-rose-600 text-white rounded-xl shadow-xs transition-all cursor-pointer"
+                  className="text-xs font-bold text-white rounded-full transition-all cursor-pointer hover:brightness-110 active:scale-95"
+                  style={{
+                    padding: "10px 22px",
+                    background: "linear-gradient(135deg, #DC2626 0%, #991B1B 100%)",
+                    borderTop: "1px solid rgba(255, 255, 255, 0.2)",
+                    boxShadow: "0 8px 20px rgba(220, 38, 38, 0.25)",
+                  }}
                 >
                   Delete Folder
                 </button>

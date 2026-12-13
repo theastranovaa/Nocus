@@ -45,7 +45,6 @@ import {
   Upload,
   Sparkles,
   RefreshCw,
-  Palette,
   Check,
   Loader2,
   FolderArchive
@@ -67,6 +66,7 @@ import StudyCalendar from "./components/StudyCalendar";
 import BookmarksView from "./components/BookmarksView";
 import HelpSupportView from "./components/HelpSupportView";
 import VaultView from "./components/VaultView";
+import UniversalSearch from "./components/UniversalSearch";
 
 export default function App() {
   const { data: sessionData, isPending: sessionPending } = authClient.useSession() as {
@@ -973,106 +973,22 @@ export default function App() {
     return (localStorage.getItem("themeStyle") as "default" | "terracotta") || "default";
   });
 
-  const getThemeConfig = (color: string) => {
-    switch (color) {
-      case "violet":
-        return {
-          bg: "bg-violet-600 dark:bg-violet-500",
-          bgHover: "hover:bg-violet-700 dark:hover:bg-violet-600",
-          text: "text-violet-600 dark:text-violet-400",
-          border: "border-violet-100 dark:border-violet-950/50",
-          borderPrimary: "border-violet-500",
-          gradient: "from-violet-600 to-fuchsia-600",
-          gradientBg: "bg-violet-50/40 dark:bg-[#110e20]/20",
-          badge: "bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300",
-          ring: "ring-violet-500/20",
-          shadow: "shadow-violet-500/15",
-          accentBg: "bg-violet-600 text-white shadow-xs",
-          textMuted: "text-violet-500 dark:text-violet-400",
-          hex: "#8b5cf6",
-        };
-      case "emerald":
-        return {
-          bg: "bg-emerald-600 dark:bg-emerald-500",
-          bgHover: "hover:bg-emerald-700 dark:hover:bg-emerald-600",
-          text: "text-emerald-600 dark:text-emerald-400",
-          border: "border-emerald-100 dark:border-emerald-950/50",
-          borderPrimary: "border-emerald-500",
-          gradient: "from-emerald-500 to-teal-600",
-          gradientBg: "bg-emerald-50/40 dark:bg-[#0c1a12]/20",
-          badge: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300",
-          ring: "ring-emerald-500/20",
-          shadow: "shadow-emerald-500/15",
-          accentBg: "bg-emerald-600 text-white shadow-xs",
-          textMuted: "text-emerald-500 dark:text-emerald-400",
-          hex: "#10b981",
-        };
-      case "rose":
-        return {
-          bg: "bg-rose-600 dark:bg-rose-500",
-          bgHover: "hover:bg-rose-700 dark:hover:bg-rose-600",
-          text: "text-rose-600 dark:text-rose-400",
-          border: "border-rose-100 dark:border-rose-950/50",
-          borderPrimary: "border-rose-500",
-          gradient: "from-rose-500 to-pink-600",
-          gradientBg: "bg-rose-50/40 dark:bg-[#1f0e12]/20",
-          badge: "bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300",
-          ring: "ring-rose-500/20",
-          shadow: "shadow-rose-500/15",
-          accentBg: "bg-rose-600 text-white shadow-xs",
-          textMuted: "text-rose-500 dark:text-rose-400",
-          hex: "#f43f5e",
-        };
-      case "amber":
-        return {
-          bg: "bg-amber-500 dark:bg-amber-550",
-          bgHover: "hover:bg-amber-600 dark:hover:bg-amber-500",
-          text: "text-amber-600 dark:text-amber-400",
-          border: "border-amber-100 dark:border-amber-950/50",
-          borderPrimary: "border-amber-500",
-          gradient: "from-amber-500 to-orange-500",
-          gradientBg: "bg-amber-50/40 dark:bg-[#1f160e]/20",
-          badge: "bg-amber-100 text-amber-750 dark:bg-amber-900/40 dark:text-amber-300",
-          ring: "ring-amber-500/20",
-          shadow: "shadow-amber-500/15",
-          accentBg: "bg-amber-500 text-white shadow-xs",
-          textMuted: "text-amber-500 dark:text-amber-400",
-          hex: "#f59e0b",
-        };
-      case "terracotta":
-        return {
-          bg: "bg-[#D5360C]",
-          bgHover: "hover:bg-[#B82E0A]",
-          text: "text-[#D5360C]",
-          border: "border-[#D5360C]/20",
-          borderPrimary: "border-[#D5360C]",
-          gradient: "from-[#D5360C] to-[#E6D5BD]",
-          gradientBg: "bg-[#D5360C]/10",
-          badge: "bg-[#D5360C]/20 text-[#D5360C]",
-          ring: "ring-[#D5360C]/30",
-          shadow: "shadow-[#D5360C]/20",
-          accentBg: "bg-[#D5360C] text-white shadow-xs",
-          textMuted: "text-[#D5360C]/70",
-          hex: "#D5360C",
-        };
-      case "indigo":
-      default:
-        return {
-          bg: "bg-[#4F46E5] dark:bg-[#4F46E5]",
-          bgHover: "hover:bg-[#4338CA]",
-          text: "text-[#4F46E5] dark:text-[#818CF8]",
-          border: "border-indigo-100 dark:border-indigo-950/50",
-          borderPrimary: "border-[#4F46E5]",
-          gradient: "from-[#4F46E5] to-[#6366F1] dark:to-[#818CF8]",
-          gradientBg: "bg-indigo-50/40 dark:bg-[#110e20]/20",
-          badge: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300",
-          ring: "ring-indigo-500/20",
-          shadow: "shadow-indigo-500/15",
-          accentBg: "bg-[#4F46E5] text-white shadow-xs",
-          textMuted: "text-indigo-500 dark:text-indigo-400",
-          hex: "#4F46E5",
-        };
-    }
+  const getThemeConfig = (_color: string) => {
+    return {
+      bg: "bg-gradient-to-r from-[#F3D59B] to-[#E5C17B] text-[#0A0A0C]",
+      bgHover: "hover:brightness-105",
+      text: "text-[#E5C17B]",
+      border: "border-white/[0.14]",
+      borderPrimary: "border-[rgba(229,193,123,0.45)]",
+      gradient: "from-[#F3D59B] to-[#E5C17B]",
+      gradientBg: "bg-[rgba(229,193,123,0.12)]",
+      badge: "bg-[rgba(229,193,123,0.18)] text-[#E5C17B]",
+      ring: "ring-[rgba(229,193,123,0.3)]",
+      shadow: "shadow-black/60",
+      accentBg: "bg-gradient-to-r from-[#F3D59B] to-[#E5C17B] text-[#0A0A0C] shadow-xs",
+      textMuted: "text-white/[0.58]",
+      hex: "#E5C17B",
+    };
   };
 
   useEffect(() => {
@@ -1108,10 +1024,6 @@ export default function App() {
     localStorage.setItem("themeStyle", style);
   };
 
-  const [avatarTab, setAvatarTab] = useState<"upload" | "ai" | "abstract">("upload");
-  const [avatarPrompt, setAvatarPrompt] = useState("");
-  const [generatingAvatar, setGeneratingAvatar] = useState(false);
-  const [avatarGenerationError, setAvatarGenerationError] = useState("");
   const [dragActive, setDragActive] = useState(false);
 
   const handleAvatarFile = (file: File) => {
@@ -1128,78 +1040,6 @@ export default function App() {
       }
     };
     reader.readAsDataURL(file);
-  };
-
-  const handleGenerateAIAvatar = async () => {
-    if (!avatarPrompt.trim()) {
-      setAvatarGenerationError("Please describe what you want to generate.");
-      return;
-    }
-
-    setGeneratingAvatar(true);
-    setAvatarGenerationError("");
-
-    try {
-      const res = await fetch("/api/generate-avatar", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: avatarPrompt }),
-      });
-
-      if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.error || "Failed to generate AI avatar.");
-      }
-
-      const data = await res.json();
-      if (data.svg) {
-        const base64Svg = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(data.svg)));
-        handleUpdateCustomAvatar(base64Svg);
-        setAvatarModalOpen(false);
-        setAvatarPrompt("");
-      } else {
-        throw new Error("Server returned empty vector content.");
-      }
-    } catch (err: any) {
-      console.error(err);
-      setAvatarGenerationError(sanitizeErrorMessage(err));
-    } finally {
-      setGeneratingAvatar(false);
-    }
-  };
-
-  const abstractPalettes = [
-    { name: "Cosmic Twilight", colors: ["#4f46e5", "#06b6d4", "#ec4899"] },
-    { name: "Forest Moss", colors: ["#10b981", "#059669", "#3b82f6"] },
-    { name: "Sunset Horizon", colors: ["#f43f5e", "#f59e0b", "#d97706"] },
-    { name: "Cyberpunk Pink", colors: ["#d946ef", "#8b5cf6", "#06b6d4"] },
-    { name: "Classic Indigo", colors: ["#6366f1", "#4f46e5", "#312e81"] },
-    { name: "Ocean Breeze", colors: ["#3b82f6", "#06b6d4", "#0ea5e9"] },
-  ];
-
-  const handleGenerateAbstractAvatar = (colors: string[]) => {
-    const svgText = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100%" height="100%">
-      <defs>
-        <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="${colors[0]}" />
-          <stop offset="50%" stop-color="${colors[1] || colors[0]}" />
-          <stop offset="100%" stop-color="${colors[2] || colors[1] || colors[0]}" />
-        </linearGradient>
-        <radialGradient id="glow" cx="20%" cy="20%" r="60%">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.4" />
-          <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
-        </radialGradient>
-      </defs>
-      <rect width="100" height="100" fill="url(#grad1)" />
-      <circle cx="50" cy="50" r="30" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-opacity="0.15" />
-      <circle cx="50" cy="50" r="20" fill="none" stroke="#ffffff" stroke-width="1" stroke-opacity="0.1" />
-      <path d="M 0,100 Q 30,40 70,60 T 100,0" fill="none" stroke="#ffffff" stroke-width="2" stroke-opacity="0.2" />
-      <rect width="100" height="100" fill="url(#glow)" />
-    </svg>`;
-
-    const base64Svg = "data:image/svg+xml;base64," + btoa(unescape(encodeURIComponent(svgText)));
-    handleUpdateCustomAvatar(base64Svg);
-    setAvatarModalOpen(false);
   };
 
   const handleUpdateWeeklyTarget = (target: number) => {
@@ -2496,20 +2336,22 @@ export default function App() {
                 setActiveSidebarTab(item.id as any);
                 setSidebarOpen(false);
               }}
-              className={`w-full flex items-center justify-between px-4 py-2.5 rounded-full text-xs font-semibold transition-all cursor-pointer hover:scale-[1.01] active:scale-[0.99] ${isActive
-                ? "bg-primary-app text-white border border-primary-app/10 shadow-sm"
-                : "text-body-app hover:bg-card-strong-app/70 hover:text-ink-app hover:translate-x-0.5"
+              className={`w-full flex items-center justify-between px-3 py-2 rounded-full text-xs font-semibold transition-all duration-250 cursor-pointer hover:scale-[1.01] active:scale-[0.99] ${isActive
+                ? "liquid-glass text-[#E5C17B] !rounded-full !border-[rgba(229,193,123,0.32)]"
+                : "text-white/[0.68] hover:bg-white/[0.06] hover:text-white hover:translate-x-0.5"
                 }`}
             >
               <div className="flex items-center gap-3">
-                <Icon className={`w-4 h-4 transition-colors ${isActive ? "text-white" : "text-muted-soft-app"}`} />
-                <span className={isActive ? "font-bold" : ""}>{item.label}</span>
+                <span className={isActive ? "rave-circle-btn !w-7 !h-7" : "w-7 h-7 flex items-center justify-center"}>
+                  <Icon className="w-4 h-4 transition-all" />
+                </span>
+                <span className={isActive ? "font-bold text-[#E5C17B]" : ""}>{item.label}</span>
               </div>
               {item.badge !== undefined && item.badge > 0 && (
                 <span
                   className={`px-2 py-0.5 rounded-full text-[9px] font-black transition-colors ${isActive
-                    ? "bg-white/20 text-white"
-                    : "bg-hairline-soft-app text-muted-app"
+                    ? "bg-[#E5C17B] text-[#0A0A0C]"
+                    : "bg-white/10 text-white/[0.72]"
                     }`}
                 >
                   {item.badge}
@@ -2547,53 +2389,6 @@ export default function App() {
                 }
               }
 
-              // Premium color palettes (soft pastel background, crisp accent text)
-              const palettes = [
-                {
-                  bg: "bg-violet-50/80 dark:bg-violet-950/20",
-                  text: "text-violet-600 dark:text-violet-400",
-                  border: "border-violet-100/50 dark:border-violet-900/30",
-                  activeBg: "bg-violet-100/70 dark:bg-violet-950/40 border-violet-200/50 dark:border-violet-800/40",
-                  shadow: "shadow-violet-100/30 dark:shadow-none"
-                },
-                {
-                  bg: "bg-emerald-50/80 dark:bg-emerald-950/20",
-                  text: "text-emerald-600 dark:text-emerald-400",
-                  border: "border-emerald-100/50 dark:border-emerald-900/30",
-                  activeBg: "bg-emerald-100/70 dark:bg-emerald-950/40 border-emerald-200/50 dark:border-emerald-800/40",
-                  shadow: "shadow-emerald-100/30 dark:shadow-none"
-                },
-                {
-                  bg: "bg-rose-50/80 dark:bg-rose-950/20",
-                  text: "text-rose-600 dark:text-rose-400",
-                  border: "border-rose-100/50 dark:border-rose-900/30",
-                  activeBg: "bg-rose-100/70 dark:bg-rose-950/40 border-rose-200/50 dark:border-rose-800/40",
-                  shadow: "shadow-rose-100/30 dark:shadow-none"
-                },
-                {
-                  bg: "bg-amber-50/80 dark:bg-amber-950/20",
-                  text: "text-amber-600 dark:text-amber-400",
-                  border: "border-amber-100/50 dark:border-amber-900/30",
-                  activeBg: "bg-amber-100/70 dark:bg-amber-950/40 border-amber-200/50 dark:border-amber-800/40",
-                  shadow: "shadow-amber-100/30 dark:shadow-none"
-                },
-                {
-                  bg: "bg-indigo-50/80 dark:bg-indigo-950/20",
-                  text: "text-indigo-600 dark:text-indigo-400",
-                  border: "border-indigo-100/50 dark:border-indigo-900/30",
-                  activeBg: "bg-indigo-100/70 dark:bg-indigo-950/40 border-indigo-200/50 dark:border-indigo-800/40",
-                  shadow: "shadow-indigo-100/30 dark:shadow-none"
-                },
-                {
-                  bg: "bg-sky-50/80 dark:bg-sky-950/20",
-                  text: "text-sky-600 dark:text-sky-400",
-                  border: "border-sky-100/50 dark:border-sky-900/30",
-                  activeBg: "bg-sky-100/70 dark:bg-sky-950/40 border-sky-200/50 dark:border-sky-800/40",
-                  shadow: "shadow-sky-100/30 dark:shadow-none"
-                }
-              ];
-              const p = palettes[idx % palettes.length];
-
               return (
                 <button
                   key={s.id}
@@ -2602,26 +2397,26 @@ export default function App() {
                     localStorage.setItem("activeSyllabusId", s.id);
                     setActiveSidebarTab("checklist");
                   }}
-                  className={`group w-full flex items-center gap-3 px-3 py-2.5 text-xs rounded-xl transition-all duration-200 text-left cursor-pointer outline-hidden ${isSelected
-                    ? "bg-slate-100/80 dark:bg-slate-800/60 border border-slate-200/50 dark:border-slate-700/50 text-slate-800 dark:text-slate-100 font-semibold shadow-xs"
-                    : "text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-900/35 hover:text-slate-800 dark:hover:text-slate-200 hover:translate-y-[-1.5px] hover:shadow-xs active:translate-y-0"
-                    }`}
+                  className={`group w-full flex items-center gap-3 px-3 py-2.5 text-xs rounded-[14px] transition-all duration-200 text-left cursor-pointer outline-hidden backdrop-blur-[24px] border ${
+                    isSelected
+                      ? "bg-[rgba(229,193,123,0.08)] border-[rgba(229,193,123,0.45)] text-white font-semibold"
+                      : "bg-white/[0.05] border-white/[0.12] border-t-[rgba(229,193,123,0.28)] text-white/[0.78] hover:border-[rgba(229,193,123,0.45)] hover:bg-white/[0.08] hover:text-white"
+                  }`}
                 >
-                  {/* Premium Circular Badge */}
+                  {/* Warm Champagne Smoked Glass Initials Badge */}
                   <div
-                    className={`w-[30px] h-[30px] rounded-full flex items-center justify-center font-bold text-[10px] tracking-wider shrink-0 border transition-all duration-200 ${isSelected
-                      ? `${p.activeBg} ${p.text} scale-105 shadow-xs ${p.shadow}`
-                      : `${p.bg} ${p.text} ${p.border} group-hover:scale-105 group-hover:border-slate-300 dark:group-hover:border-slate-700`
-                      }`}
+                    className="w-[30px] h-[30px] rounded-full flex items-center justify-center font-bold text-[10px] tracking-wider shrink-0 transition-transform duration-200 group-hover:scale-105"
+                    style={{
+                      background: "rgba(229, 193, 123, 0.14)",
+                      border: "1px solid rgba(229, 193, 123, 0.35)",
+                      color: "#E5C17B",
+                    }}
                   >
                     {initials}
                   </div>
 
                   {/* Elegant Truncating Text */}
-                  <span className={`truncate font-medium transition-colors duration-200 ${isSelected
-                    ? "text-slate-800 dark:text-slate-100 font-semibold"
-                    : "text-slate-500 dark:text-slate-400 group-hover:text-slate-800 group-hover:dark:text-slate-200"
-                    }`}>
+                  <span className={`truncate transition-colors duration-200 ${isSelected ? "text-white font-semibold" : "text-white/[0.82] group-hover:text-white"}`}>
                     {s.subjectName}
                   </span>
                 </button>
@@ -2779,7 +2574,7 @@ export default function App() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSidebarOpen(false)}
-              className="absolute inset-0 bg-[#1C1A17]/40 backdrop-blur-xs"
+              className="absolute inset-0 bg-black/65 backdrop-blur-sm"
             />
 
             {/* Sidebar content panel */}
@@ -2788,7 +2583,14 @@ export default function App() {
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 220 }}
-              className="absolute inset-y-0 left-0 w-60 bg-bg-app flex flex-col p-4 shadow-2xl"
+              className="absolute inset-y-0 left-0 w-60 flex flex-col p-4 z-10"
+              style={{
+                background: "rgba(12, 12, 15, 0.95)",
+                backdropFilter: "blur(40px) saturate(160%)",
+                WebkitBackdropFilter: "blur(40px) saturate(160%)",
+                borderRight: "1px solid rgba(255, 255, 255, 0.12)",
+                boxShadow: "0 24px 60px rgba(0, 0, 0, 0.9)",
+              }}
             >
               <div className="flex items-center justify-between pb-4 border-b border-hairline-soft-app">
                 <div 
@@ -2857,11 +2659,11 @@ export default function App() {
 
       {/* 3. Main Content Container */}
       <div className="flex-1 flex flex-col min-w-0 min-h-screen lg:pl-60">
-        {/* Top Header Row (Navbar) - Responsive 2 Rows on Mobile, 1 Row on Desktop */}
-        <header className="sticky top-0 z-30 bg-[var(--bg)] border-b border-[var(--border)] px-3 sm:px-6 lg:px-8 py-2.5 sm:py-0 sm:h-16 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-4 relative transition-colors duration-200">
+        {/* Top Header Row (Navbar) */}
+        <header className="sticky top-0 z-50 bg-[rgba(12,12,15,0.45)] backdrop-blur-[24px] border-b border-white/[0.07] px-4 sm:px-7 py-2 sm:py-0 min-h-[52px] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 transition-colors duration-200">
           {/* Row 1 on Mobile / Full Header Container on Desktop */}
           <div className="flex items-center justify-between gap-2 sm:gap-4 w-full sm:w-auto flex-1 min-w-0">
-            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
               <button
                 onClick={() => setSidebarOpen(true)}
                 className="lg:hidden p-2 rounded-xl border border-hairline-app text-muted-app hover:bg-card-app cursor-pointer shrink-0"
@@ -2884,113 +2686,30 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Desktop Global Subject Switcher Dropdown in Top Header (Hidden on Mobile) */}
-              {currentSyllabus && (
-                <div className="hidden sm:block relative" ref={headerDropdownRef}>
-                  <button
-                    onClick={() => {
-                      setHeaderDropdownOpen(!headerDropdownOpen);
-                    }}
-                    className={`flex items-center gap-1.5 px-2.5 py-1 sm:px-3.5 sm:py-1.5 bg-card-app/90 hover:bg-card-strong-app/90 border border-hairline-app rounded-full text-xs font-bold transition-all cursor-pointer hover:scale-[1.02] active:scale-[0.98] ${headerDropdownOpen ? `ring-2 ${theme.ring} ${theme.borderPrimary}` : ""
-                      }`}
-                    title={syllabuses.length > 1 ? "Switch Active Subject" : "Subject Workspace"}
-                  >
-                    <div className="max-w-[120px] sm:max-w-[180px] lg:max-w-[220px] overflow-hidden whitespace-nowrap text-ink-app font-sans relative flex items-center">
-                      <div className="animate-marquee hover:[animation-play-state:paused] flex gap-4 pr-4 shrink-0">
-                        <span>{currentSyllabus.subjectName}</span>
-                        <span>{currentSyllabus.subjectName}</span>
-                      </div>
-                    </div>
-
-                    {/* Indicator showing subjects can be switched */}
-                    <div className="flex items-center gap-0.5 ml-0.5 shrink-0">
-                      <ChevronDown className={`w-3.5 h-3.5 text-slate-500 dark:text-slate-400 transition-transform duration-200 ${headerDropdownOpen ? "rotate-180" : ""}`} />
-                    </div>
-                  </button>
-
-                  {/* Dropdown Menu Desktop */}
-                  {headerDropdownOpen && (
-                    <div className="absolute left-0 mt-2.5 w-64 bg-surface-app border border-hairline-app rounded-2xl shadow-2xl py-1 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
-                      <div className="px-3.5 py-2 border-b border-hairline-soft-app flex items-center justify-between">
-                        <p className="text-[10px] font-extrabold text-muted-soft-app uppercase tracking-wider">
-                          Select Subject
-                        </p>
-                        <span className={`text-[9px] font-bold ${theme.badge} px-2 py-0.5 rounded-full`}>
-                          {syllabuses.length} {syllabuses.length === 1 ? "Subject" : "Subjects"}
-                        </span>
-                      </div>
-                      <div className="max-h-56 overflow-y-auto py-1 scrollbar-thin">
-                        {syllabuses.map((s) => {
-                          const isSelected = s.id === currentSyllabus.id;
-                          const sTopics = s.units?.flatMap(u => u.topics) || [];
-                          const sCompleted = sTopics.filter(t => t.completed).length;
-                          const sPct = sTopics.length > 0 ? Math.round((sCompleted / sTopics.length) * 100) : 0;
-
-                          return (
-                            <button
-                              key={s.id}
-                              type="button"
-                              onClick={() => {
-                                setCurrentSyllabus(s);
-                                localStorage.setItem("activeSyllabusId", s.id);
-                                setHeaderDropdownOpen(false);
-                                addNotification(
-                                  "Subject Changed! 🔄",
-                                  `Switched active subject to "${s.subjectName}".`,
-                                  "info"
-                                );
-                              }}
-                              className={`w-full text-left px-3.5 py-2 hover:bg-card-app/60 flex items-center justify-between gap-3 transition-colors cursor-pointer ${isSelected ? "bg-card-app/30" : ""
-                                }`}
-                            >
-                              <div className="min-w-0 flex-1">
-                                <p className={`text-xs font-bold truncate ${isSelected ? `${theme.text}` : "text-ink-app"
-                                  }`}>
-                                  {s.subjectName}
-                                </p>
-                                <div className="flex items-center gap-2 mt-1">
-                                  <div className="flex-1 h-1 bg-card-app rounded-full overflow-hidden">
-                                    <div
-                                      className={`h-full rounded-full bg-gradient-to-r ${theme.gradient}`}
-                                      style={{ width: `${sPct}%` }}
-                                    />
-                                  </div>
-                                  <span className="text-[9px] font-medium text-muted-app">{sPct}% done</span>
-                                </div>
-                              </div>
-                              {isSelected && (
-                                <Check className={`w-3.5 h-3.5 ${theme.text} shrink-0`} />
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      {/* Dropdown Bottom Option: + Add New Subject */}
-                      <div className="p-1.5 border-t border-hairline-soft-app bg-card-app/30">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setHeaderDropdownOpen(false);
-                            setIsAddingCourse(true);
-                          }}
-                          className="w-full py-1.5 px-3 text-xs font-bold text-violet-600 dark:text-violet-400 hover:bg-violet-500/10 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                          <span>Add New Subject</span>
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
+              {/* Universal Search on Left Side of Header */}
+              <UniversalSearch
+                syllabuses={syllabuses}
+                currentSyllabus={currentSyllabus}
+                standaloneNotes={standaloneNotes}
+                onNavigate={(tab) => setActiveSidebarTab(tab as any)}
+                onSelectSyllabus={(syllabusId, targetTab) => {
+                  const found = syllabuses.find((s) => s.id === syllabusId);
+                  if (found) {
+                    setCurrentSyllabus(found);
+                    localStorage.setItem("activeSyllabusId", found.id);
+                  }
+                  if (targetTab) {
+                    setActiveSidebarTab(targetTab as any);
+                  }
+                }}
+              />
             </div>
 
-            <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+            <div className="flex items-center gap-3 shrink-0">
             {/* Parsing/Processing Syllabus Indicator */}
             {uploadState.loading && (
-              <span className="text-[11px] font-bold text-violet-500 dark:text-violet-400 flex items-center justify-center bg-violet-500/10 dark:bg-violet-500/20 p-2 rounded-xl border border-violet-500/15 select-none" title="Processing Syllabus...">
-                <Loader2 className="w-4 h-4 animate-spin" />
+              <span className="w-9 h-9 rounded-full text-[#E5C17B] flex items-center justify-center bg-[rgba(229,193,123,0.12)] border border-[rgba(229,193,123,0.3)] select-none" title="Processing Syllabus...">
+                <Loader2 className="w-4 h-4 animate-spin" style={{ color: "#E5C17B" }} />
               </span>
             )}
 
@@ -2998,29 +2717,20 @@ export default function App() {
 
 
 
-            {/* Dark Mode Toggle */}
-            <button
-              onClick={toggleDarkMode}
-              className="p-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:border-[var(--accent)] hover:text-[var(--text)] cursor-pointer transition-all duration-200 hover:scale-105 active:scale-95 shadow-xs"
-              title="Toggle Dark Mode"
-            >
-              {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            </button>
-
             {/* Bell Indicator */}
             <div className="relative" ref={notificationsRef}>
               <button
                 onClick={() => setNotificationsOpen(!notificationsOpen)}
-                className={`p-2 rounded-xl border cursor-pointer relative transition-all duration-200 hover:scale-105 active:scale-95 bg-[var(--surface)] text-[var(--text)] shadow-xs ${
+                className={`w-8 h-8 rounded-full flex items-center justify-center border cursor-pointer relative transition-all duration-200 hover:scale-105 active:scale-95 bg-white/[0.06] text-white ${
                   notificationsOpen
-                    ? "border-[var(--accent)] ring-1 ring-[var(--accent)]"
-                    : "border-[var(--border)] hover:border-[var(--accent)]"
+                    ? "border-[rgba(229,193,123,0.5)] bg-[rgba(229,193,123,0.14)]"
+                    : "border-white/[0.12] hover:border-[rgba(229,193,123,0.4)] hover:bg-[rgba(229,193,123,0.12)]"
                 }`}
                 title="Notifications"
               >
-                <Bell className={`w-4 h-4 transition-transform duration-300 ${notificationsOpen ? "scale-110 rotate-12" : ""}`} />
+                <Bell className={`w-3.5 h-3.5 transition-transform duration-300 ${notificationsOpen ? "scale-110 rotate-12" : ""}`} />
                 {notifications.some((n) => !n.read) && (
-                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[var(--accent)] ring-2 ring-[var(--surface)] animate-pulse" />
+                  <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#E5C17B] ring-2 ring-[#0A0A0C]" />
                 )}
               </button>
 
@@ -3031,12 +2741,20 @@ export default function App() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 8, scale: 0.95 }}
                     transition={{ duration: 0.15, ease: "easeOut" }}
-                    className="fixed sm:absolute top-16 sm:top-auto left-4 right-4 sm:left-auto sm:right-0 mt-3 sm:w-96 bg-white dark:bg-[#111625] border border-slate-200 dark:border-white/[0.08] rounded-2xl shadow-2xl overflow-hidden z-50 origin-top-right max-w-full sm:max-w-none"
+                    className="fixed sm:absolute top-16 sm:top-auto left-4 right-4 sm:left-auto sm:right-0 mt-3 sm:w-96 liquid-overlay rounded-2xl overflow-hidden z-[999] origin-top-right max-w-full sm:max-w-none"
+                    style={{
+                      background: "rgba(12, 12, 15, 0.96)",
+                      backdropFilter: "blur(40px) saturate(160%)",
+                      WebkitBackdropFilter: "blur(40px) saturate(160%)",
+                      border: "1px solid rgba(255, 255, 255, 0.14)",
+                      borderTopColor: "rgba(229, 193, 123, 0.3)",
+                      boxShadow: "0 24px 54px rgba(0, 0, 0, 0.9)",
+                    }}
                   >
                     {/* Header */}
-                    <div className="px-4 py-3 border-b border-slate-150 dark:border-slate-800/60 bg-slate-50/50 dark:bg-slate-900/20 flex items-center justify-between">
+                    <div className="px-4 py-3 border-b border-white/[0.08] bg-white/[0.03] flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-xs text-slate-900 dark:text-white uppercase tracking-wider">
+                        <span className="font-bold text-xs text-white uppercase tracking-wider">
                           Notifications
                         </span>
                         {notifications.filter((n) => !n.read).length > 0 && (
@@ -3121,13 +2839,19 @@ export default function App() {
                         ))
                       ) : (
                         <div className="py-12 px-4 flex flex-col items-center justify-center text-center">
-                          <div className="p-3 bg-slate-50 dark:bg-slate-900 rounded-2xl text-slate-400 dark:text-slate-600 mb-3 border border-slate-100 dark:border-slate-800">
-                            <Bell className="w-6 h-6 stroke-1.25" />
+                          <div
+                            className="w-12 h-12 rounded-full flex items-center justify-center mb-3"
+                            style={{
+                              background: "rgba(255, 255, 255, 0.06)",
+                              border: "1px solid rgba(229, 193, 123, 0.25)",
+                            }}
+                          >
+                            <Bell className="w-5 h-5" style={{ color: "#E5C17B" }} />
                           </div>
-                          <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                          <h4 className="text-xs font-bold text-white">
                             No notifications yet
                           </h4>
-                          <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 max-w-[200px]">
+                          <p className="text-[11px] text-white/[0.58] mt-1 max-w-[200px]">
                             We'll ping you here when you complete study milestones!
                           </p>
                         </div>
@@ -3142,14 +2866,14 @@ export default function App() {
             <div className="relative" ref={activityDropdownRef}>
               <button
                 onClick={() => setActivityDropdownOpen(!activityDropdownOpen)}
-                className={`p-2 rounded-xl border cursor-pointer relative transition-all duration-200 hover:scale-105 active:scale-95 bg-[var(--surface)] text-[var(--text)] shadow-xs ${
+                className={`w-8 h-8 rounded-full flex items-center justify-center border cursor-pointer relative transition-all duration-200 hover:scale-105 active:scale-95 bg-white/[0.06] text-white ${
                   activityDropdownOpen
-                    ? "border-[var(--accent)] ring-1 ring-[var(--accent)]"
-                    : "border-[var(--border)] hover:border-[var(--accent)]"
+                    ? "border-[rgba(229,193,123,0.5)] bg-[rgba(229,193,123,0.14)]"
+                    : "border-white/[0.12] hover:border-[rgba(229,193,123,0.4)] hover:bg-[rgba(229,193,123,0.12)]"
                 }`}
                 title="Recent Activity"
               >
-                <History className={`w-4 h-4 transition-transform duration-300 ${activityDropdownOpen ? "scale-110 rotate-12" : ""}`} />
+                <History className={`w-3.5 h-3.5 transition-transform duration-300 ${activityDropdownOpen ? "scale-110 rotate-12" : ""}`} />
               </button>
 
               <AnimatePresence>
@@ -3159,13 +2883,21 @@ export default function App() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 8, scale: 0.95 }}
                     transition={{ duration: 0.15, ease: "easeOut" }}
-                    className="fixed sm:absolute top-16 sm:top-auto left-4 right-4 sm:left-auto sm:right-0 mt-3 sm:w-96 bg-white dark:bg-[#111625] border border-slate-200 dark:border-white/[0.08] rounded-2xl shadow-2xl overflow-hidden z-50 origin-top-right max-w-full sm:max-w-none"
+                    className="fixed sm:absolute top-16 sm:top-auto left-4 right-4 sm:left-auto sm:right-0 mt-3 sm:w-96 liquid-overlay rounded-2xl overflow-hidden z-[999] origin-top-right max-w-full sm:max-w-none"
+                    style={{
+                      background: "rgba(12, 12, 15, 0.96)",
+                      backdropFilter: "blur(40px) saturate(160%)",
+                      WebkitBackdropFilter: "blur(40px) saturate(160%)",
+                      border: "1px solid rgba(255, 255, 255, 0.14)",
+                      borderTopColor: "rgba(229, 193, 123, 0.3)",
+                      boxShadow: "0 24px 54px rgba(0, 0, 0, 0.9)",
+                    }}
                   >
                     {/* Header */}
-                    <div className="px-4 py-2 border-b border-slate-150 dark:border-slate-800/60 bg-slate-50/50 dark:bg-slate-900/20 flex items-center justify-start">
+                    <div className="px-4 py-3 border-b border-white/[0.08] bg-white/[0.03] flex items-center justify-start">
                       <div className="flex items-center gap-2">
-                        <History className="w-4 h-4 text-primary-app" />
-                        <span className="font-bold text-xs text-slate-900 dark:text-white uppercase tracking-wider">
+                        <History className="w-4 h-4" style={{ color: "#E5C17B" }} />
+                        <span className="font-bold text-xs text-white uppercase tracking-wider">
                           Recent Activity
                         </span>
                       </div>
@@ -3229,49 +2961,44 @@ export default function App() {
               </AnimatePresence>
             </div>
 
-            {/* Profile Caps / Actions */}
-            <div className="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-800">
-              {authLoading ? (
-                <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 animate-pulse" />
-              ) : user ? (
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setAvatarModalOpen(true)}
-                    className="relative block w-8 h-8 rounded-full overflow-hidden cursor-pointer group/header-avatar transition-transform duration-200 hover:scale-105 active:scale-95 focus:outline-hidden"
-                    title="Change Profile Avatar"
-                  >
-                    {customAvatar ? (
-                      <img src={customAvatar} alt="Avatar" className="w-full h-full object-cover" />
-                    ) : user.user_metadata?.avatar_url ? (
-                      <img src={user.user_metadata.avatar_url} alt="Avatar" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
-                    ) : (
-                      <div className={`w-full h-full bg-gradient-to-r ${theme.gradient} text-white flex items-center justify-center font-bold text-xs`}>
-                        {user.user_metadata?.full_name?.charAt(0).toUpperCase() || "U"}
-                      </div>
-                    )}
-
-                    {/* Header Hover Overlay */}
-                    <div className="absolute inset-0 bg-black/45 flex items-center justify-center opacity-0 group-hover/header-avatar:opacity-100 transition-opacity duration-200">
-                      <Camera className="w-3 h-3 text-white" />
+            {/* User Profile Pill */}
+            {user ? (
+              <button
+                type="button"
+                onClick={() => setActiveSidebarTab("settings")}
+                className="flex items-center gap-2 h-8 p-0.5 pr-3 rounded-full bg-white/[0.06] hover:bg-white/[0.10] border border-white/[0.12] hover:border-[rgba(229,193,123,0.35)] transition-all duration-200 cursor-pointer"
+                title="Profile & Settings"
+              >
+                <div className="w-6.5 h-6.5 rounded-full overflow-hidden border border-[rgba(229,193,123,0.55)] shrink-0">
+                  {customAvatar ? (
+                    <img src={customAvatar} alt="Avatar" className="w-full h-full object-cover" />
+                  ) : user.user_metadata?.avatar_url ? (
+                    <img src={user.user_metadata.avatar_url} alt="Avatar" className="w-full h-full object-cover" referrerPolicy="no-referrer" />
+                  ) : (
+                    <div className={`w-full h-full bg-gradient-to-r ${theme.gradient} text-[#0A0A0C] flex items-center justify-center font-bold text-[11px]`}>
+                      {user.user_metadata?.full_name?.charAt(0).toUpperCase() || "U"}
                     </div>
-                  </button>
-                  <span className="hidden sm:inline text-xs font-bold text-slate-700 dark:text-slate-350">{user.user_metadata?.full_name || "Scholar"}</span>
+                  )}
                 </div>
-              ) : (
-                <button
-                  onClick={() => {
-                    try {
-                      localStorage.removeItem("nocus_guest_mode");
-                    } catch {}
-                    setGuestMode(false);
-                  }}
-                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--accent)] text-white hover:brightness-110 font-bold text-xs cursor-pointer shadow-md shadow-[var(--accent-glow)] hover:scale-105 active:scale-95 transition-all border-0"
-                >
-                  <LogIn className="w-3.5 h-3.5 text-white" />
-                  <span>Sign In</span>
-                </button>
-              )}
-            </div>
+                <span className="hidden sm:inline text-xs font-bold text-white">
+                  {user.user_metadata?.full_name || "Scholar"}
+                </span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    localStorage.removeItem("nocus_guest_mode");
+                  } catch {}
+                  setGuestMode(false);
+                }}
+                className="flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-gradient-to-r from-[#F3D59B] to-[#D4A857] text-[#0A0A0C] hover:brightness-105 font-bold text-xs cursor-pointer transition-all"
+              >
+                <LogIn className="w-3.5 h-3.5" style={{ color: "#0A0A0C" }} />
+                <span>Sign In</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -3304,7 +3031,7 @@ export default function App() {
 
               {/* Mobile Subject Dropdown Menu */}
               {headerDropdownOpen && (
-                <div className="absolute left-0 right-0 top-full mt-2 w-full bg-surface-app border border-hairline-app rounded-2xl shadow-2xl py-1 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+                <div className="absolute left-0 right-0 top-full mt-2 w-full liquid-overlay rounded-2xl py-1 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
                   <div className="px-3.5 py-2 border-b border-hairline-soft-app flex items-center justify-between">
                     <p className="text-[10px] font-extrabold text-muted-soft-app uppercase tracking-wider">
                       Select Subject
@@ -3377,23 +3104,23 @@ export default function App() {
         </header>
 
         {/* Dynamic View Main Box */}
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto pb-32 sm:pb-28 lg:pb-8">
+        <main className="flex-1 px-4 sm:px-6 lg:px-8 pt-7 sm:pt-8 pb-32 sm:pb-28 lg:pb-10">
           {isAddingCourse ? (
             <div className="max-w-3xl mx-auto space-y-6">
               <button
                 onClick={() => setIsAddingCourse(false)}
-                className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text)] transition-all duration-150 bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--accent)] px-3.5 py-2 rounded-full shadow-sm cursor-pointer hover:scale-[1.02] active:scale-[0.98]"
+                className="flex items-center gap-1.5 text-xs font-bold text-white/[0.58] hover:text-white transition-all duration-150 bg-white/[0.06] border border-white/[0.12] hover:border-[rgba(229,193,123,0.35)] px-3.5 py-2 rounded-full shadow-sm cursor-pointer hover:scale-[1.02] active:scale-[0.98]"
               >
                 ← Back to Dashboard
               </button>
-              <div className="text-center py-4">
-                <div className="inline-flex p-4 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--border)] mb-4">
-                  <GraduationCap className="w-8 h-8" />
+              <div className="text-center pt-2 pb-4">
+                <div className="inline-flex p-4 rounded-2xl bg-white/[0.05] border border-[rgba(229,193,123,0.25)] mb-4">
+                  <GraduationCap className="w-8 h-8" style={{ color: "#E5C17B" }} />
                 </div>
-                <h1 className="text-3xl font-black text-[var(--text)] font-serif tracking-tight">
+                <h1 className="text-3xl font-black text-white font-sans tracking-tight">
                   Track a New Subject
                 </h1>
-                <p className="mt-2 text-sm text-[var(--text-muted)] max-w-lg mx-auto font-sans leading-relaxed">
+                <p className="mt-2 text-sm text-white/[0.58] max-w-lg mx-auto font-sans leading-relaxed">
                   Load another syllabus to track multiple subjects or classes concurrently in your active dashboard.
                 </p>
               </div>
@@ -3420,14 +3147,14 @@ export default function App() {
                       transition={{ duration: 0.2 }}
                       className="max-w-3xl mx-auto space-y-6"
                     >
-                      <div className="text-center py-8">
-                        <div className="inline-flex p-4 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--border)] mb-4">
-                          <GraduationCap className="w-8 h-8" />
+                      <div className="text-center pt-2 pb-6">
+                        <div className="inline-flex p-4 rounded-2xl bg-white/[0.05] border border-[rgba(229,193,123,0.25)] mb-4">
+                          <GraduationCap className="w-8 h-8" style={{ color: "#E5C17B" }} />
                         </div>
-                        <h1 className="text-3xl font-black text-[var(--text)] font-serif tracking-tight">
+                        <h1 className="text-3xl font-black text-white font-sans tracking-tight">
                           AI Syllabus Tracker & Planner
                         </h1>
-                        <p className="mt-2 text-sm text-[var(--text-muted)] max-w-lg mx-auto font-sans leading-relaxed">
+                        <p className="mt-2 text-sm text-white/[0.58] max-w-lg mx-auto font-sans leading-relaxed">
                           Transform any messy subject syllabus or syllabus text into an actionable study checklist instantly. Set goals, count down to exams, and build learning habits.
                         </p>
                       </div>
@@ -3703,7 +3430,7 @@ export default function App() {
       {/* 4. Custom Accessible Confirmation Modal */}
       <AnimatePresence>
         {confirmModal.isOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
             {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
@@ -3719,30 +3446,56 @@ export default function App() {
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.95, opacity: 0, y: 15 }}
               transition={{ duration: 0.15, ease: "easeOut" }}
-              className="relative w-full max-w-md overflow-hidden rounded-3xl border border-slate-150 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xl space-y-5 z-10"
+              className="relative w-full max-w-md overflow-hidden rounded-[20px] p-6 space-y-5 z-10"
+              style={{
+                background: "rgba(12, 12, 15, 0.96)",
+                backdropFilter: "blur(40px) saturate(160%)",
+                WebkitBackdropFilter: "blur(40px) saturate(160%)",
+                border: "1px solid rgba(255, 255, 255, 0.14)",
+                borderTopColor: "rgba(229, 193, 123, 0.3)",
+                boxShadow: "0 28px 60px rgba(0, 0, 0, 0.9)",
+              }}
             >
               <div className="space-y-2">
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white font-display">
+                <h3 className="text-lg font-bold text-white font-sans">
                   {confirmModal.title}
                 </h3>
-                <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                <p className="text-sm text-white/[0.62] leading-relaxed">
                   {confirmModal.message}
                 </p>
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-2">
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/[0.08]">
                 <button
                   onClick={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
-                  className="px-4.5 py-2 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-full transition-colors"
+                  className="text-xs font-semibold text-white rounded-full transition-all cursor-pointer hover:brightness-110"
+                  style={{
+                    padding: "10px 22px",
+                    background: "rgba(255, 255, 255, 0.07)",
+                    border: "1px solid rgba(255, 255, 255, 0.14)",
+                  }}
                 >
                   Cancel
                 </button>
                 <button
                   onClick={confirmModal.onConfirm}
-                  className={`px-5 py-2 text-xs font-bold text-white rounded-full transition-all shadow-sm ${confirmModal.type === "danger"
-                    ? "bg-rose-600 hover:bg-rose-700 shadow-rose-500/10"
-                    : "bg-amber-500 hover:bg-amber-600 shadow-amber-500/10"
-                    }`}
+                  className="text-xs font-bold rounded-full transition-all cursor-pointer hover:brightness-110 active:scale-95"
+                  style={
+                    confirmModal.type === "danger"
+                      ? {
+                          padding: "10px 22px",
+                          background: "linear-gradient(135deg, #DC2626 0%, #991B1B 100%)",
+                          color: "#FFFFFF",
+                          borderTop: "1px solid rgba(255, 255, 255, 0.2)",
+                          boxShadow: "0 8px 20px rgba(220, 38, 38, 0.25)",
+                        }
+                      : {
+                          padding: "10px 22px",
+                          background: "linear-gradient(135deg, #F3D59B 0%, #D4A857 100%)",
+                          color: "#0A0A0C",
+                          boxShadow: "0 8px 20px rgba(229, 193, 123, 0.22)",
+                        }
+                  }
                 >
                   {confirmModal.confirmText}
                 </button>
@@ -3755,7 +3508,7 @@ export default function App() {
       {/* 5. Custom Auth Error Modal */}
       <AnimatePresence>
         {authError && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
             {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
@@ -3813,7 +3566,7 @@ export default function App() {
       {/* 6. Profile Avatar Customizer Modal */}
       <AnimatePresence>
         {avatarModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
             {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
@@ -3829,240 +3582,115 @@ export default function App() {
               animate={{ scale: 1, opacity: 1, y: 0 }}
               exit={{ scale: 0.95, opacity: 0, y: 15 }}
               transition={{ duration: 0.18, ease: "easeOut" }}
-              className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-slate-150 dark:border-slate-800 bg-white dark:bg-[#111625] shadow-2xl z-10"
+              className="relative w-full max-w-lg overflow-hidden rounded-3xl z-10"
+              style={{
+                background: "rgba(14, 14, 18, 0.94)",
+                backdropFilter: "blur(40px) saturate(160%)",
+                WebkitBackdropFilter: "blur(40px) saturate(160%)",
+                border: "1px solid rgba(255, 255, 255, 0.14)",
+                borderTopColor: "rgba(229, 193, 123, 0.3)",
+                boxShadow: "0 28px 60px rgba(0, 0, 0, 0.85)",
+              }}
             >
               {/* Header */}
-              <div className="flex items-center justify-between p-5 border-b border-slate-150 dark:border-slate-800/40">
-                <div className="flex items-center gap-2.5">
-                  <div className={`p-2 bg-gradient-to-br ${theme.gradient} text-white rounded-xl`}>
-                    <Camera className="w-4.5 h-4.5" />
+              <div className="flex items-center justify-between p-5 border-b border-white/[0.08]">
+                <div className="flex items-center gap-3">
+                  <div
+                    className="p-2.5 rounded-xl flex items-center justify-center"
+                    style={{
+                      background: "rgba(255, 255, 255, 0.05)",
+                      border: "1px solid rgba(229, 193, 123, 0.28)",
+                    }}
+                  >
+                    <Camera className="w-4.5 h-4.5" style={{ color: "#E5C17B" }} />
                   </div>
                   <div>
-                    <h3 className="text-sm font-extrabold text-slate-900 dark:text-white font-display uppercase tracking-wider">
+                    <h3 className="text-sm font-extrabold text-white font-sans uppercase tracking-wider">
                       Customize Profile Avatar
                     </h3>
-                    <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500 mt-0.5">
-                      Upload an image, generate with AI, or pick an abstract mesh
+                    <p className="text-[10px] font-medium text-white/[0.58] mt-0.5">
+                      Upload a custom profile photo (JPG, PNG, GIF, SVG)
                     </p>
                   </div>
                 </div>
                 <button
                   onClick={() => setAvatarModalOpen(false)}
-                  className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
+                  className="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.12] flex items-center justify-center text-white/60 hover:text-white transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              {/* Tabs selector */}
-              <div className="flex border-b border-slate-100 dark:border-slate-800/30 px-5 pt-3 gap-2 bg-slate-50/50 dark:bg-slate-900/10">
-                {(["upload", "ai", "abstract"] as const).map((tab) => (
-                  <button
-                    key={tab}
-                    onClick={() => {
-                      setAvatarTab(tab);
-                      setAvatarGenerationError("");
-                    }}
-                    className={`pb-2.5 px-3 text-xs font-bold transition-all border-b-2 relative cursor-pointer ${avatarTab === tab
-                      ? `${theme.text} ${theme.borderPrimary}`
-                      : "text-slate-400 dark:text-slate-500 border-transparent hover:text-slate-600"
-                      }`}
-                  >
-                    <div className="flex items-center gap-1.5">
-                      {tab === "upload" && <Upload className="w-3.5 h-3.5" />}
-                      {tab === "ai" && <Sparkles className="w-3.5 h-3.5" />}
-                      {tab === "abstract" && <Palette className="w-3.5 h-3.5" />}
-                      <span className="capitalize">{tab === "upload" ? "Upload Photo" : tab === "ai" ? "AI Generator" : "Abstract"}</span>
-                    </div>
-                  </button>
-                ))}
-              </div>
-
               {/* Content Panel */}
               <div className="p-6">
-                {avatarTab === "upload" && (
-                  <div className="space-y-4">
-                    {/* File Upload Zone */}
+                <div className="space-y-4">
+                  {/* File Upload Zone */}
+                  <div
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setDragActive(true);
+                    }}
+                    onDragLeave={() => setDragActive(false)}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setDragActive(false);
+                      if (e.dataTransfer.files?.[0]) {
+                        handleAvatarFile(e.dataTransfer.files[0]);
+                      }
+                    }}
+                    onClick={() => document.getElementById("avatar-file-input")?.click()}
+                    className="rounded-2xl p-8 flex flex-col items-center justify-center gap-3 transition-all cursor-pointer group"
+                    style={{
+                      background: dragActive ? "rgba(229, 193, 123, 0.09)" : "rgba(255, 255, 255, 0.04)",
+                      border: dragActive ? "1.5px dashed rgba(229, 193, 123, 0.65)" : "1.5px dashed rgba(229, 193, 123, 0.35)",
+                    }}
+                  >
                     <div
-                      onDragOver={(e) => {
-                        e.preventDefault();
-                        setDragActive(true);
+                      className="p-3.5 rounded-full group-hover:scale-110 transition-all duration-300"
+                      style={{
+                        background: "rgba(255, 255, 255, 0.07)",
+                        border: "1px solid rgba(255, 255, 255, 0.14)",
                       }}
-                      onDragLeave={() => setDragActive(false)}
-                      onDrop={(e) => {
-                        e.preventDefault();
-                        setDragActive(false);
-                        if (e.dataTransfer.files?.[0]) {
-                          handleAvatarFile(e.dataTransfer.files[0]);
+                    >
+                      <Upload className="w-6 h-6 text-white" />
+                    </div>
+                    <div className="text-center space-y-1">
+                      <p className="text-xs font-bold text-white">
+                        Drag & drop image here or <span className="text-[#E5C17B] underline decoration-[rgba(229,193,123,0.45)]">browse</span>
+                      </p>
+                      <p className="text-[10px] font-medium text-white/[0.58]">
+                        Supports JPG, PNG, GIF, SVG up to 5MB
+                      </p>
+                    </div>
+                    <input
+                      id="avatar-file-input"
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        if (e.target.files?.[0]) {
+                          handleAvatarFile(e.target.files[0]);
                         }
                       }}
-                      onClick={() => document.getElementById("avatar-file-input")?.click()}
-                      className={`border-2 border-dashed rounded-2xl p-8 flex flex-col items-center justify-center gap-3 transition-all cursor-pointer group ${dragActive
-                        ? `${theme.borderPrimary} bg-slate-50 dark:bg-slate-900/30`
-                        : "border-slate-200 dark:border-slate-800 hover:border-slate-350 dark:hover:border-slate-700 bg-slate-50/50 dark:bg-slate-900/5"
-                        }`}
-                    >
-                      <div className={`p-3 rounded-full bg-white dark:bg-slate-900 border border-slate-150 dark:border-slate-800 text-slate-400 group-hover:text-primary-app group-hover:scale-110 transition-all duration-300 ${theme.shadow}`}>
-                        <Upload className="w-6 h-6 animate-pulse" />
-                      </div>
-                      <div className="text-center space-y-1">
-                        <p className="text-xs font-black text-slate-800 dark:text-white">
-                          Drag & drop image here or <span className={theme.text}>browse</span>
-                        </p>
-                        <p className="text-[10px] font-bold text-slate-400 dark:text-slate-500">
-                          Supports JPG, PNG, GIF, SVG up to 5MB
-                        </p>
-                      </div>
-                      <input
-                        id="avatar-file-input"
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(e) => {
-                          if (e.target.files?.[0]) {
-                            handleAvatarFile(e.target.files[0]);
-                          }
-                        }}
-                      />
-                    </div>
+                    />
                   </div>
-                )}
-
-                {avatarTab === "ai" && (
-                  <div className="space-y-4.5">
-                    {/* Prompt input field */}
-                    <div className="space-y-1.5">
-                      <label className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                        Describe Your Desired Avatar
-                      </label>
-                      <div className="relative">
-                        <input
-                          type="text"
-                          value={avatarPrompt}
-                          onChange={(e) => setAvatarPrompt(e.target.value)}
-                          placeholder="e.g. A cute study panda with big round glasses reading a chemistry book"
-                          disabled={generatingAvatar}
-                          className="w-full px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/30 dark:bg-slate-900/10 focus:outline-hidden focus:ring-2 focus:ring-primary-app/20 text-xs font-bold text-slate-800 dark:text-white"
-                        />
-                        <div className="absolute right-2.5 top-2 flex items-center gap-1.5">
-                          {avatarPrompt && (
-                            <button
-                              onClick={() => setAvatarPrompt("")}
-                              className="text-[10px] font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 px-2 py-1 rounded-md"
-                            >
-                              Clear
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Quick suggestions */}
-                    <div className="space-y-1.5">
-                      <span className="text-[9px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500">
-                        Try these ideas:
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {[
-                          "Graduation Bear",
-                          "Tech coder avatar",
-                          "Abstract geometric spiral",
-                          "Retro computer screen",
-                          "Chemistry flask logo",
-                        ].map((suggestion) => (
-                          <button
-                            key={suggestion}
-                            type="button"
-                            onClick={() => setAvatarPrompt(suggestion)}
-                            disabled={generatingAvatar}
-                            className="px-2.5 py-1 text-[10px] font-bold rounded-lg border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:border-slate-350 dark:hover:border-slate-700 cursor-pointer"
-                          >
-                            {suggestion}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {avatarGenerationError && (
-                      <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/20 text-rose-600 dark:text-rose-400 border border-rose-500/15 flex items-start gap-2.5 text-xs font-bold leading-normal">
-                        <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                        <span>{avatarGenerationError}</span>
-                      </div>
-                    )}
-
-                    <button
-                      onClick={handleGenerateAIAvatar}
-                      disabled={generatingAvatar}
-                      className={`w-full py-3 rounded-2xl text-xs font-bold text-white shadow-md flex items-center justify-center gap-2 cursor-pointer transition-all ${generatingAvatar
-                        ? "bg-slate-400 dark:bg-slate-700 cursor-not-allowed opacity-80"
-                        : `bg-gradient-to-r ${theme.gradient} ${theme.shadow} hover:opacity-95`
-                        }`}
-                    >
-                      {generatingAvatar ? (
-                        <>
-                          <RefreshCw className="w-4 h-4 animate-spin" />
-                          <span>Generating Vector SVG Art...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Sparkles className="w-4 h-4" />
-                          <span>Generate Avatar with Gemini AI</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                )}
-
-                {avatarTab === "abstract" && (
-                  <div className="space-y-4.5">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 block">
-                      Curated Procedural Palettes
-                    </span>
-                    <div className="grid grid-cols-2 gap-3.5">
-                      {abstractPalettes.map((palette) => (
-                        <button
-                          key={palette.name}
-                          onClick={() => handleGenerateAbstractAvatar(palette.colors)}
-                          className="p-3.5 rounded-2xl border border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900/60 hover:border-slate-350 dark:hover:border-slate-700 flex flex-col gap-2.5 items-start text-left cursor-pointer group transition-all duration-200"
-                        >
-                          <div className="flex gap-1.5">
-                            {palette.colors.map((color, idx) => (
-                              <div
-                                key={idx}
-                                className="w-4 h-4 rounded-full border border-white/20"
-                                style={{ backgroundColor: color }}
-                              />
-                            ))}
-                          </div>
-                          <div>
-                            <span className="text-xs font-black text-slate-800 dark:text-white block">
-                              {palette.name}
-                            </span>
-                            <span className="text-[9px] font-bold text-slate-400 dark:text-slate-500">
-                              Generate Geometric Gradient
-                            </span>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                </div>
               </div>
 
               {/* Footer */}
-              <div className="flex items-center justify-between p-5 border-t border-slate-150 dark:border-slate-800/40 bg-slate-50/50 dark:bg-slate-900/10">
+              <div className="flex items-center justify-between px-5 py-4 border-t border-white/[0.08] bg-white/[0.03]">
                 <button
                   onClick={() => {
                     handleUpdateCustomAvatar("");
                     setAvatarModalOpen(false);
                   }}
-                  className="px-4 py-2 text-xs font-bold text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/20 rounded-xl transition-colors cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold text-white/60 hover:text-amber-300 hover:bg-white/[0.06] rounded-full transition-colors cursor-pointer"
                 >
                   Reset to Default
                 </button>
                 <button
                   onClick={() => setAvatarModalOpen(false)}
-                  className="px-5 py-2 text-xs font-bold text-slate-600 dark:text-slate-350 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
+                  className="px-5 py-2 text-xs font-bold text-white rounded-full bg-white/[0.10] hover:bg-white/[0.16] border border-white/[0.15] transition-colors cursor-pointer"
                 >
                   Close
                 </button>
@@ -4117,7 +3745,7 @@ export default function App() {
               initial={{ opacity: 0, scale: 0.92, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="bg-white dark:bg-[#111625] border border-slate-200 dark:border-white/[0.08] rounded-3xl shadow-2xl overflow-hidden flex flex-col w-11/12 md:w-2/3 lg:max-w-lg"
+              className="liquid-overlay rounded-3xl overflow-hidden flex flex-col w-11/12 md:w-2/3 lg:max-w-lg"
             >
               {/* Top colored accent line */}
               <div className={`h-1.5 bg-gradient-to-r ${theme.gradient || "from-violet-500 to-fuchsia-500"}`} />
@@ -4253,24 +3881,13 @@ export default function App() {
       </AnimatePresence>
 
 
-      {/* ====== MOBILE GLASS BOTTOM NAVIGATION BAR ====== */}
-      {/* Only visible on mobile/tablet (hidden on lg+). Desktop uses the left sidebar. */}
+      {/* ====== MOBILE LIQUID GLASS BOTTOM SWITCH BAR ====== */}
       <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50">
-        {/* Glass container */}
-        <div
-          className="relative mx-3 mb-3 rounded-[28px] overflow-hidden"
-          style={{
-            background: "color-mix(in srgb, var(--surface) 85%, transparent)",
-            backdropFilter: "blur(24px) saturate(1.8)",
-            WebkitBackdropFilter: "blur(24px) saturate(1.8)",
-            boxShadow: "0 8px 32px rgba(0,0,0,0.3)",
-            border: "1px solid var(--border)",
-          }}
-        >
-          {/* Active tab accent line at top */}
+        <div className="relative mx-3 mb-3 rounded-[28px] overflow-hidden liquid-dock">
+          {/* Specular champagne top highlight line */}
           <div
-            className="absolute top-0 left-0 right-0 h-[2px]"
-            style={{ backgroundColor: "var(--accent)", opacity: 0.8 }}
+            className="absolute top-0 left-6 right-6 h-[1px] bg-gradient-to-r from-transparent via-[#F3D59B]/55 to-transparent pointer-events-none"
+            aria-hidden="true"
           />
 
           <div className="flex items-center justify-around px-2 py-2">
@@ -4292,59 +3909,43 @@ export default function App() {
                     setActiveSidebarTab(item.id as any);
                     setSidebarOpen(false);
                   }}
-                  className="relative flex flex-col items-center justify-center gap-0.5 px-3 py-2 min-w-[56px] cursor-pointer select-none transition-all duration-200 active:scale-90 rounded-2xl"
+                  className="relative flex flex-col items-center justify-center gap-1 px-3 py-1.5 min-w-[58px] cursor-pointer select-none transition-all duration-250 active:scale-90 rounded-2xl"
                 >
-                  {/* Active pill background */}
+                  {/* Liquid gliding champagne glass pill */}
                   {isActive && (
-                    <span
-                      className="absolute inset-0 rounded-2xl"
-                      style={{
-                        background: "var(--accent-soft)",
-                      }}
+                    <motion.span
+                      layoutId="bottom-liquid-pill"
+                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                      className="absolute inset-0 rounded-2xl bg-[rgba(229,193,123,0.14)] border border-[rgba(243,213,155,0.32)] shadow-[inset_0_1px_0_rgba(243,213,155,0.35),0_4px_16px_rgba(0,0,0,0.45)]"
                     />
                   )}
 
                   {/* Icon with optional badge */}
-                  <span className="relative">
+                  <span className={`relative z-10 flex items-center justify-center transition-transform duration-250 ${isActive ? "rave-circle-btn !w-8 !h-8 scale-105" : "w-8 h-8"}`}>
                     <Icon
-                      width={22}
-                      height={22}
-                      className="shrink-0 transition-all duration-200"
+                      width={18}
+                      height={18}
+                      className="shrink-0 transition-all duration-250"
                       style={{
-                        color: isActive ? "var(--accent)" : "var(--text-muted)",
-                        filter: isActive ? "drop-shadow(0 0 6px var(--accent-glow))" : "none",
-                        transform: isActive ? "scale(1.1) translateY(-1px)" : "scale(1)",
+                        color: isActive ? "#0A0A0C" : "#FFFFFF",
                       }}
                     />
-                    {/* Badge dot */}
                     {item.badge !== undefined && item.badge > 0 && (
                       <span
-                        className="absolute -top-1.5 -right-1.5 min-w-[14px] h-[14px] rounded-full text-white text-[8px] font-black flex items-center justify-center px-[3px] leading-none"
-                        style={{
-                          background: "var(--accent)",
-                          boxShadow: "0 0 0 2px var(--surface)",
-                        }}
+                        className="absolute -top-1 -right-1 min-w-[14px] h-[14px] rounded-full bg-[#E5C17B] text-[#0A0A0C] text-[8px] font-black flex items-center justify-center px-[3px] leading-none shadow"
                       >
                         {item.badge > 9 ? "9+" : item.badge}
                       </span>
                     )}
                   </span>
 
-                  {/* Label */}
-                  <span
-                    className="text-[9px] font-bold tracking-wide transition-all duration-200 leading-none"
-                    style={{
-                      color: isActive ? "var(--accent)" : "var(--text-muted)",
-                      fontWeight: isActive ? 800 : 600,
-                    }}
-                  >
+                  <span className={`relative z-10 text-[10px] font-semibold tracking-tight ${isActive ? "text-[#E5C17B]" : "text-white/[0.58]"}`}>
                     {item.label}
                   </span>
                 </button>
               );
             })}
           </div>
-
           {/* iPhone home indicator safe-area padding */}
           <div className="h-safe-bottom" style={{ height: "env(safe-area-inset-bottom, 0px)" }} />
         </div>
