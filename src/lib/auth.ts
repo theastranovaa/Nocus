@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { bearer } from "better-auth/plugins";
 import { expo } from "@better-auth/expo";
+import { dash } from "@better-auth/infra";
 import { Kysely } from "kysely";
 import { LibsqlDialect } from "@libsql/kysely-libsql";
 import type { Client } from "@libsql/client/web";
@@ -12,6 +13,7 @@ export interface AuthFactoryOptions {
   trustedOrigins?: string[];
   googleClientId?: string;
   googleClientSecret?: string;
+  betterAuthApiKey?: string;
 }
 
 let tablesInitialized = false;
@@ -117,6 +119,7 @@ export function createAuth(options: AuthFactoryOptions) {
     plugins: [
       expo(),
       bearer(),
+      dash(options.betterAuthApiKey ? { apiKey: options.betterAuthApiKey } : undefined),
     ],
   });
 }

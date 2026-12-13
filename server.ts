@@ -405,6 +405,7 @@ async function startServer() {
         trustedOrigins: allowedOrigins,
         googleClientId: (process.env.GOOGLE_CLIENT_ID || "").trim() || undefined,
         googleClientSecret: (process.env.GOOGLE_CLIENT_SECRET || "").trim() || undefined,
+        betterAuthApiKey: (process.env.BETTER_AUTH_API_KEY || "").trim() || undefined,
       })
     : null;
 

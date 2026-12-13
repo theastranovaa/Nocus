@@ -10,6 +10,7 @@ export interface Env {
   TURSO_AUTH_TOKEN?: string;
   BETTER_AUTH_SECRET?: string;
   BETTER_AUTH_URL?: string;
+  BETTER_AUTH_API_KEY?: string;
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
   OPENAI_API_KEY?: string;
@@ -52,6 +53,7 @@ async function getWorkerAuth(env: Env, requestUrl: string) {
     trustedOrigins: [origin, ...allowedOrigins],
     googleClientId: (env.GOOGLE_CLIENT_ID || "").trim() || undefined,
     googleClientSecret: (env.GOOGLE_CLIENT_SECRET || "").trim() || undefined,
+    betterAuthApiKey: (env.BETTER_AUTH_API_KEY || "").trim() || undefined,
   });
 }
 
