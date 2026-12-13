@@ -211,10 +211,14 @@ export default function SyllabusChecklist({
                       </div>
                       
                       {/* Progress Track & Fill */}
-                      <div className="w-full h-2.5 bg-card-strong-app/70 dark:bg-slate-800/80 rounded-full overflow-hidden p-0.5 border border-hairline-soft-app">
+                      <div className="w-full h-2.5 bg-white/[0.08] rounded-full overflow-hidden p-0.5 border border-white/[0.1]">
                         <div
-                          className="h-full bg-gradient-to-r from-primary-app via-indigo-500 to-emerald-500 rounded-full transition-all duration-500 ease-out shadow-xs"
-                          style={{ width: `${pct}%` }}
+                          className="h-full rounded-full transition-all duration-500 ease-out"
+                          style={{
+                            width: `${pct}%`,
+                            background: "linear-gradient(90deg, #D4A857 0%, #F3D59B 100%)",
+                            boxShadow: "0 0 12px rgba(229, 193, 123, 0.3)",
+                          }}
                         />
                       </div>
                     </div>
@@ -321,11 +325,11 @@ export default function SyllabusChecklist({
                                     )}
 
                                     {topic.completed ? (
-                                      <span className="text-[8px] font-bold bg-green-500/10 text-green-700 dark:text-green-400 px-1.5 py-0.5 rounded-md uppercase tracking-wider">
+                                      <span className="text-[8px] font-bold bg-[rgba(229,193,123,0.14)] border border-[rgba(229,193,123,0.35)] text-[#E5C17B] px-1.5 py-0.5 rounded-md uppercase tracking-wider">
                                         Done
                                       </span>
                                     ) : isNextUp ? (
-                                      <span className="text-[8px] font-bold bg-primary-soft-app text-primary-app px-1.5 py-0.5 rounded-md uppercase tracking-wider">
+                                      <span className="text-[8px] font-bold bg-white/[0.08] border border-white/[0.22] text-white px-1.5 py-0.5 rounded-md uppercase tracking-wider">
                                         Next Up
                                       </span>
                                     ) : null}
@@ -396,11 +400,11 @@ export default function SyllabusChecklist({
                               )}
 
                               {topic.completed ? (
-                                <span className="text-[9px] font-bold bg-green-500/10 text-green-700 dark:text-green-400 px-2 py-0.5 rounded-md uppercase tracking-wider">
+                                <span className="text-[9px] font-bold bg-[rgba(229,193,123,0.14)] border border-[rgba(229,193,123,0.35)] text-[#E5C17B] px-2 py-0.5 rounded-md uppercase tracking-wider">
                                   Done
                                 </span>
                               ) : isNextUp ? (
-                                <span className="text-[9px] font-bold bg-primary-soft-app text-primary-app px-2 py-0.5 rounded-md uppercase tracking-wider">
+                                <span className="text-[9px] font-bold bg-white/[0.08] border border-white/[0.22] text-white px-2 py-0.5 rounded-md uppercase tracking-wider">
                                   Next Up
                                 </span>
                               ) : null}

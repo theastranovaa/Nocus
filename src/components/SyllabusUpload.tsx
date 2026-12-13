@@ -575,14 +575,14 @@ export default function SyllabusUpload({
             <>
               {/* Invisible Backdrop overlay to intercept clicks outside and dismiss */}
               <div 
-                className="fixed inset-0 z-30" 
+                className="fixed inset-0 z-40" 
                 onClick={() => setIsDropdownOpen(false)}
               />
               
               {/* Floating Popover Menu Container */}
-              <div className="absolute right-0 mt-2 w-72 bg-[var(--surface)] border border-[var(--border)] rounded-2xl shadow-2xl py-2 z-40 animate-in fade-in-50 slide-in-from-top-3 duration-200">
-                <div className="px-4 py-1.5 border-b border-[var(--border)] mb-1">
-                  <span className="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider font-mono">
+              <div className="absolute right-0 mt-2 w-72 liquid-overlay rounded-2xl py-2 z-50 animate-in fade-in-50 slide-in-from-top-3 duration-200">
+                <div className="px-4 py-2 border-b border-white/[0.1] mb-1">
+                  <span className="text-[10px] font-bold text-white/[0.58] uppercase tracking-wider font-mono">
                     Select Import Method
                   </span>
                 </div>
@@ -596,14 +596,14 @@ export default function SyllabusUpload({
                   }}
                   className={`w-full flex items-center px-4 py-2.5 text-left transition-colors cursor-pointer ${
                     mode === "file"
-                      ? "bg-[var(--accent-soft)] text-[var(--accent)] font-semibold"
-                      : "text-[var(--text)] hover:bg-[var(--accent-soft)]/50"
+                      ? "bg-[rgba(229,193,123,0.14)] text-white font-semibold"
+                      : "text-white hover:bg-[rgba(229,193,123,0.14)]"
                   }`}
                 >
-                  <FileText className={`w-4 h-4 mr-3 shrink-0 ${mode === "file" ? "text-[var(--accent)]" : "text-[var(--text-muted)]"}`} />
+                  <FileText className="w-4 h-4 mr-3 shrink-0" style={{ color: mode === "file" ? "#E5C17B" : "#FFFFFF" }} />
                   <div className="min-w-0 flex-1">
-                    <div className="text-xs font-bold">Upload PDF</div>
-                    <div className="text-[10px] text-[var(--text-muted)] font-sans truncate">Import from syllabus file</div>
+                    <div className="text-xs font-bold text-white">Upload PDF</div>
+                    <div className="text-[10px] text-white/[0.58] font-sans truncate">Import from syllabus file</div>
                   </div>
                 </button>
 
@@ -616,14 +616,14 @@ export default function SyllabusUpload({
                   }}
                   className={`w-full flex items-center px-4 py-2.5 text-left transition-colors cursor-pointer ${
                     mode === "text"
-                      ? "bg-[var(--accent-soft)] text-[var(--accent)] font-semibold"
-                      : "text-[var(--text)] hover:bg-[var(--accent-soft)]/50"
+                      ? "bg-[rgba(229,193,123,0.14)] text-white font-semibold"
+                      : "text-white hover:bg-[rgba(229,193,123,0.14)]"
                   }`}
                 >
-                  <AlignLeft className={`w-4 h-4 mr-3 shrink-0 ${mode === "text" ? "text-[var(--accent)]" : "text-[var(--text-muted)]"}`} />
+                  <AlignLeft className="w-4 h-4 mr-3 shrink-0" style={{ color: mode === "text" ? "#E5C17B" : "#FFFFFF" }} />
                   <div className="min-w-0 flex-1">
-                    <div className="text-xs font-bold">Paste Text</div>
-                    <div className="text-[10px] text-[var(--text-muted)] font-sans truncate">Copy & paste syllabus text</div>
+                    <div className="text-xs font-bold text-white">Paste Text</div>
+                    <div className="text-[10px] text-white/[0.58] font-sans truncate">Copy & paste syllabus text</div>
                   </div>
                 </button>
 
@@ -636,14 +636,14 @@ export default function SyllabusUpload({
                   }}
                   className={`w-full flex items-center px-4 py-2.5 text-left transition-colors cursor-pointer ${
                     mode === "image"
-                      ? "bg-[var(--accent-soft)] text-[var(--accent)] font-semibold"
-                      : "text-[var(--text)] hover:bg-[var(--accent-soft)]/50"
+                      ? "bg-[rgba(229,193,123,0.14)] text-white font-semibold"
+                      : "text-white hover:bg-[rgba(229,193,123,0.14)]"
                   }`}
                 >
-                  <Camera className={`w-4 h-4 mr-3 shrink-0 ${mode === "image" ? "text-[var(--accent)]" : "text-[var(--text-muted)]"}`} />
+                  <Camera className="w-4 h-4 mr-3 shrink-0" style={{ color: mode === "image" ? "#E5C17B" : "#FFFFFF" }} />
                   <div className="min-w-0 flex-1">
-                    <div className="text-xs font-bold">Scan Documents</div>
-                    <div className="text-[10px] text-[var(--text-muted)] font-sans truncate">Extract from pages or scans</div>
+                    <div className="text-xs font-bold text-white">Scan Documents</div>
+                    <div className="text-[10px] text-white/[0.58] font-sans truncate">Extract from pages or scans</div>
                   </div>
                 </button>
               </div>
@@ -665,14 +665,29 @@ export default function SyllabusUpload({
       )}
 
       {loading ? (
-        <div className="flex flex-col items-center justify-center py-16 px-4 border border-dashed border-[var(--border)] rounded-2xl bg-[var(--bg)]">
-          <Loader2 className="w-10 h-10 text-[var(--accent)] animate-spin" />
-          <h3 className="mt-4 text-sm font-bold text-[var(--text)] font-serif">
-            Scanning & Building Curriculum...
+        <div className="flex flex-col items-center justify-center py-12 px-6 border border-white/[0.12] rounded-2xl bg-white/[0.03]">
+          <Loader2 className="w-8 h-8 animate-spin" style={{ color: "#E5C17B" }} />
+          <h3 className="mt-4 text-sm font-bold text-white font-sans tracking-tight">
+            Building your curriculum...
           </h3>
-          <p className="mt-2 text-xs text-[var(--text-muted)] text-center max-w-sm font-sans leading-relaxed">
-            Leveraging multimodal Gemini AI to extract subjects, organize chapters sequentially, and flagging handwritten or blurry contents with OCR confidence assessment.
+          <p className="mt-1.5 text-xs text-white/[0.55] text-center max-w-xs font-sans">
+            Please wait a moment while we organize your chapters.
           </p>
+          <div
+            className="mt-5 relative overflow-hidden rounded-full"
+            style={{
+              width: "180px",
+              height: "2px",
+              background: "rgba(255, 255, 255, 0.12)",
+            }}
+          >
+            <div
+              className="h-full w-20 rounded-full animate-gold-loading"
+              style={{
+                background: "linear-gradient(90deg, transparent 0%, #E5C17B 50%, #F3D59B 100%)",
+              }}
+            />
+          </div>
         </div>
       ) : mode === "file" ? (
         <div
