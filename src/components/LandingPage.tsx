@@ -1,6 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { SignIn, SignUp } from "@clerk/react";
-import { dark } from "@clerk/themes";
 import { motion, useScroll } from "motion/react";
 import {
   Sparkles,
@@ -15,8 +13,11 @@ import {
 } from "lucide-react";
 import { Reveal, StaggerGroup, StaggerItem, MOTION_CONFIG } from "./motion";
 
-export default function LandingPage() {
-  const [authMode, setAuthMode] = useState<"sign-in" | "sign-up">("sign-in");
+interface LandingPageProps {
+  onEnterApp?: () => void;
+}
+
+export default function LandingPage({ onEnterApp }: LandingPageProps) {
   const [isScrolled, setIsScrolled] = useState(false);
 
   const { scrollY } = useScroll();
@@ -26,10 +27,12 @@ export default function LandingPage() {
     });
   }, [scrollY]);
 
-  const scrollToAuth = () => {
-    const el = document.getElementById("auth-card");
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth" });
+  const handleEnterWorkspace = () => {
+    if (onEnterApp) {
+      onEnterApp();
+    } else {
+      const el = document.getElementById("auth-card");
+      if (el) el.scrollIntoView({ behavior: "smooth" });
     }
   };
 
@@ -71,30 +74,6 @@ export default function LandingPage() {
       desc: "Study privately in your browser, with seamless cloud sync across devices when signed in.",
     },
   ];
-
-  const clerkAppearance = {
-    baseTheme: dark,
-    layout: {
-      logoPlacement: "none",
-      socialButtonsPlacement: "top",
-      showOptionalFields: false,
-    },
-    variables: {
-      colorPrimary: "#4F46E5",
-      colorBackground: "#0E0C22",
-      colorInputBackground: "#13112A",
-      borderRadius: "1rem",
-    },
-    elements: {
-      footer: "hidden",
-      footerAction: "hidden",
-      footerPages: "hidden",
-      footerPagesLink: "hidden",
-      logoBox: "hidden",
-      logoImage: "hidden",
-      headerSubtitle: "hidden",
-    },
-  } as any;
 
   return (
     <div className="min-h-screen bg-[#070913] text-slate-100 font-sans antialiased selection:bg-indigo-500/30 selection:text-indigo-300 relative overflow-x-hidden flex flex-col">
@@ -145,10 +124,10 @@ export default function LandingPage() {
               whileHover={{ scale: 1.04 }}
               whileTap={{ scale: MOTION_CONFIG.tapScale }}
               transition={{ duration: 0.15 }}
-              onClick={scrollToAuth}
+              onClick={handleEnterWorkspace}
               className="px-4 py-2 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-xs font-bold rounded-xl shadow-md shadow-indigo-600/30 cursor-pointer flex items-center gap-1.5"
             >
-              <span>Sign In</span>
+              <span>Open Workspace</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </motion.button>
           </div>
@@ -232,46 +211,30 @@ export default function LandingPage() {
             >
               <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none" />
 
-              <div className="text-center mb-5">
-                <div className="inline-flex w-12 h-12 rounded-2xl shadow-lg shadow-indigo-600/20 mb-2 p-1 items-center justify-center bg-white/5 border border-white/10">
+              <div className="text-center mb-6">
+                <div className="inline-flex w-12 h-12 rounded-2xl shadow-lg shadow-indigo-600/20 mb-3 p-1 items-center justify-center bg-white/5 border border-white/10">
                   <img src="/nocus-logo.png" alt="nocus logo" className="w-full h-full object-contain" />
                 </div>
                 <h3 className="text-xl font-black text-white tracking-tight">Welcome to Nocus</h3>
-                <p className="text-xs text-slate-400 mt-0.5">Sign in to sync your study schedule & progress</p>
+                <p className="text-xs text-slate-400 mt-1">
+                  Enter the workspace to preview and design your study dashboard
+                </p>
               </div>
 
-              <div className="flex items-center p-1 bg-white/5 border border-white/10 rounded-2xl mb-5 w-full shadow-inner">
-                <button
-                  type="button"
-                  onClick={() => setAuthMode("sign-in")}
-                  className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer select-none text-center ${
-                    authMode === "sign-in"
-                      ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-600/30"
-                      : "text-slate-400 hover:text-white"
-                  }`}
-                >
-                  Sign In
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setAuthMode("sign-up")}
-                  className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer select-none text-center ${
-                    authMode === "sign-up"
-                      ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-600/30"
-                      : "text-slate-400 hover:text-white"
-                  }`}
-                >
-                  Create Account
-                </button>
-              </div>
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: MOTION_CONFIG.tapScale }}
+                onClick={handleEnterWorkspace}
+                className="w-full py-3.5 px-5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white text-sm font-bold rounded-2xl shadow-lg shadow-indigo-600/30 cursor-pointer flex items-center justify-center gap-2"
+              >
+                <span>Continue to Workspace</span>
+                <ArrowRight className="w-4 h-4" />
+              </motion.button>
 
-              <div className="w-full flex justify-center">
-                {authMode === "sign-in" ? (
-                  <SignIn routing="hash" appearance={clerkAppearance} />
-                ) : (
-                  <SignUp routing="hash" appearance={clerkAppearance} />
-                )}
-              </div>
+              <p className="text-[11px] text-slate-500 text-center mt-4">
+                Authentication (Better Auth) will be connected soon.
+              </p>
             </motion.div>
           </div>
         </div>

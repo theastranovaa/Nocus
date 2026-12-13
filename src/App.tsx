@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import { useUser, useClerk, useAuth } from "@clerk/react";
 import { 
   loadUserSyllabusesFromTurso, 
   syncSyllabusToTurso, 
@@ -69,42 +68,37 @@ import HelpSupportView from "./components/HelpSupportView";
 import VaultView from "./components/VaultView";
 
 export default function App() {
-  const { user: clerkUser, isLoaded: clerkLoaded } = useUser();
-  const { getToken } = useAuth();
-  const clerk = useClerk();
-  const [authTimedOut, setAuthTimedOut] = useState(false);
+  const [isSignedIn, setIsSignedIn] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("nocus_design_session") === "1";
+    } catch {
+      return false;
+    }
+  });
 
   useEffect(() => {
-    setAuthTokenGetter(async () => {
-      try {
-        return await getToken();
-      } catch {
-        return null;
-      }
-    });
-  }, [getToken]);
-
-  useEffect(() => {
-    // Release loading screen after 1.2s max if Clerk is still connecting/blocked
-    const timer = setTimeout(() => {
-      setAuthTimedOut(true);
-    }, 1200);
-    return () => clearTimeout(timer);
+    setAuthTokenGetter(async () => null);
   }, []);
 
-  const authLoading = !clerkLoaded && !authTimedOut;
+  const authLoading = false;
 
-  const user = clerkUser
+  const handleEnterApp = () => {
+    try {
+      localStorage.setItem("nocus_design_session", "1");
+    } catch {}
+    setIsSignedIn(true);
+  };
+
+  const user = isSignedIn
     ? {
-        ...clerkUser,
-        id: clerkUser.id,
-        email: clerkUser.primaryEmailAddress?.emailAddress || "",
-        displayName: clerkUser.fullName || clerkUser.firstName || clerkUser.username || "Scholar",
-        fullName: clerkUser.fullName || clerkUser.firstName || "Scholar",
-        createdAt: clerkUser.createdAt ? new Date(clerkUser.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : "Active Semester",
+        id: "local-designer",
+        email: "anurag@nocus.app",
+        displayName: "Anurag Sharma",
+        fullName: "Anurag Sharma",
+        createdAt: "Design Mode",
         user_metadata: {
-          full_name: clerkUser.fullName || clerkUser.firstName || "Scholar",
-          avatar_url: clerkUser.imageUrl || "",
+          full_name: "Anurag Sharma",
+          avatar_url: "",
         },
       }
     : null;
@@ -1274,12 +1268,10 @@ export default function App() {
 
   // Monitor Authentication state and load syllabuses for logged-in user
   useEffect(() => {
-    if (!clerkLoaded) return;
-
     if (user?.id) {
       loadSyllabusesFromDatabase(user.id);
     }
-  }, [clerkLoaded, user?.id]);
+  }, [user?.id]);
 
   // Keep phone and laptop seamlessly synchronized in real-time
   useEffect(() => {
@@ -1856,7 +1848,8 @@ export default function App() {
   // Logout
   const handleLogout = async () => {
     try {
-      await clerk.signOut();
+      localStorage.removeItem("nocus_design_session");
+      setIsSignedIn(false);
       setSyllabuses([]);
       setCurrentSyllabus(null);
       localStorage.removeItem("activeSyllabusId");
@@ -2686,7 +2679,7 @@ export default function App() {
   }
 
   if (!user) {
-    return <LandingPage />;
+    return <LandingPage onEnterApp={handleEnterApp} />;
   }
 
   return (
