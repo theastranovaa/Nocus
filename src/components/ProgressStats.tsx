@@ -61,53 +61,35 @@ export default function ProgressStats({
 
   if (!syllabus) {
     return (
-      <div className="w-full min-h-[55vh] flex items-center justify-center px-2">
-        <div
-          className="relative w-full max-w-[540px] mx-auto rounded-[24px] px-7 py-10 sm:px-10 sm:py-12 text-center overflow-hidden transition-all duration-300"
-          style={{
-            background: "rgba(18, 18, 22, 0.65)",
-            backdropFilter: "blur(32px) saturate(140%)",
-            WebkitBackdropFilter: "blur(32px) saturate(140%)",
-            border: "1px solid rgba(255, 255, 255, 0.12)",
-            borderTopColor: "rgba(243, 213, 155, 0.28)",
-            boxShadow: "0 20px 40px rgba(0, 0, 0, 0.6)",
-          }}
-        >
-          <div className="relative z-10 max-w-md mx-auto">
-            <div
-              className="w-16 h-16 mx-auto mb-6 flex items-center justify-center rounded-2xl transition-transform duration-300 hover:scale-105"
-              style={{
-                background: "rgba(255, 255, 255, 0.05)",
-                border: "1px solid rgba(229, 193, 123, 0.25)",
-              }}
-            >
-              <Trophy className="w-8 h-8" style={{ color: "#E5C17B" }} />
-            </div>
+      <div className="relative overflow-hidden bg-gradient-to-b from-indigo-500/[0.04] to-violet-500/[0.04] dark:from-indigo-950/15 dark:to-violet-950/15 border border-primary-app/15 dark:border-primary-app/10 rounded-[28px] p-8 md:p-12 text-center shadow-xl backdrop-blur-md animate-none">
+        <div className="absolute top-0 left-1/4 w-48 h-48 bg-primary-app/10 rounded-full blur-3xl pointer-events-none -translate-y-1/2" />
+        <div className="absolute bottom-0 right-1/4 w-48 h-48 bg-fuchsia-500/5 rounded-full blur-3xl pointer-events-none translate-y-1/2" />
 
-            <h3 className="text-lg md:text-xl font-bold text-white font-sans tracking-tight mb-2.5">
-              Unlock Performance Metrics
-            </h3>
-            <p className="text-xs md:text-sm text-white/[0.58] leading-relaxed font-sans mb-7">
-              Get comprehensive, real-time analytics on your study habits, syllabus completion speed, streaks, and target exam countdowns.
-            </p>
-
-            {onAddCourse && (
-              <button
-                type="button"
-                onClick={onAddCourse}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs font-bold hover:brightness-105 hover:scale-[1.03] active:scale-[0.98] transition-all duration-200 cursor-pointer"
-                style={{
-                  background: "linear-gradient(135deg, #F3D59B 0%, #D4A857 100%)",
-                  color: "#0A0A0C",
-                  boxShadow: "0 8px 24px rgba(229, 193, 123, 0.22)",
-                }}
-              >
-                <Plus className="w-4 h-4" style={{ color: "#0A0A0C" }} />
-                <span>Upload or Select Syllabus</span>
-                <Sparkles className="w-3.5 h-3.5" style={{ color: "#0A0A0C" }} />
-              </button>
-            )}
+        <div className="relative z-10 max-w-md mx-auto">
+          <div className="relative w-20 h-20 mx-auto mb-6 flex items-center justify-center rounded-2xl bg-gradient-to-tr from-primary-app/15 to-violet-500/20 border border-primary-app/25 dark:border-primary-app/20 shadow-[0_8px_24px_-4px_rgba(99,102,241,0.15)] group hover:scale-105 transition-transform duration-300">
+            <div className="absolute inset-1 rounded-xl bg-white/40 dark:bg-slate-900/40 backdrop-blur-xs" />
+            <div className="absolute -inset-0.5 rounded-2xl bg-gradient-to-tr from-primary-app to-violet-500 opacity-20 blur-xs group-hover:opacity-30 transition-opacity duration-300" />
+            <Trophy className="w-9 h-9 text-primary-app relative z-10 animate-pulse" />
           </div>
+
+          <h3 className="text-lg md:text-xl font-bold text-ink-app font-serif tracking-tight mb-2.5">
+            Unlock Performance Metrics
+          </h3>
+          <p className="text-xs md:text-sm text-muted-soft-app leading-relaxed font-sans mb-6">
+            Get comprehensive, real-time analytics on your study habits, syllabus completion speed, streaks, and target exam countdowns.
+          </p>
+
+          {onAddCourse && (
+            <button
+              type="button"
+              onClick={onAddCourse}
+              className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-primary-app to-violet-600 hover:from-primary-app/95 hover:to-violet-600/95 text-white rounded-xl text-xs font-bold shadow-lg shadow-primary-app/15 hover:shadow-primary-app/25 hover:scale-[1.03] active:scale-[0.98] transition-all duration-200 cursor-pointer"
+            >
+              <Plus className="w-4 h-4 text-white" />
+              <span>Upload or Select Syllabus</span>
+              <Sparkles className="w-3.5 h-3.5 text-amber-300 animate-pulse" />
+            </button>
+          )}
         </div>
       </div>
     );
@@ -249,81 +231,69 @@ export default function ProgressStats({
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-      {/* 1. Overall Progress - Smoked Liquid Glass */}
-      <div
-        className="p-6 rounded-[24px] flex flex-col justify-between transition-all duration-300 text-white min-h-[220px]"
-        style={{
-          background: "rgba(18, 18, 22, 0.56)",
-          backdropFilter: "blur(32px) saturate(140%)",
-          WebkitBackdropFilter: "blur(32px) saturate(140%)",
-          border: "1px solid rgba(255, 255, 255, 0.12)",
-          borderTopColor: "rgba(229, 193, 123, 0.3)",
-          boxShadow: "0 20px 40px rgba(0, 0, 0, 0.55)",
-        }}
-      >
+      {/* 1. Overall Progress - Dynamic Themed Premium Block */}
+      <div className="bg-primary-app border border-primary-app/20 p-6 rounded-[24px] shadow-none flex flex-col justify-between transition-all duration-300 text-white min-h-[220px]">
         <div>
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-bold text-white/[0.65] uppercase tracking-widest font-mono">
+            <span className="text-xs font-bold text-white/90 uppercase tracking-widest font-mono">
               Overall Progress
             </span>
-            <div className="w-10 h-10 rounded-full bg-white/[0.05] border border-[rgba(229,193,123,0.22)] flex items-center justify-center shrink-0 relative">
+            <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center shrink-0 shadow-none relative">
               <svg className="absolute inset-0 w-full h-full transform -rotate-90" viewBox="0 0 36 36">
                 <circle
                   cx="18"
                   cy="18"
                   r="15.5"
-                  stroke="rgba(255, 255, 255, 0.12)"
-                  fill="none"
+                  className="stroke-white/15 fill-none"
                   strokeWidth="3.5"
                 />
                 <circle
                   cx="18"
                   cy="18"
                   r="15.5"
-                  stroke="#E5C17B"
-                  fill="none"
-                  className="transition-all duration-500 ease-out"
+                  className="stroke-white fill-none transition-all duration-500 ease-out"
                   strokeWidth="3.5"
                   strokeDasharray="97.38"
                   strokeDashoffset={97.38 * (1 - percentage / 100)}
                   strokeLinecap="round"
                 />
               </svg>
-              <Trophy className="w-4.5 h-4.5 z-10" style={{ color: "#E5C17B" }} />
+              <Trophy className="w-4.5 h-4.5 text-white z-10" />
             </div>
           </div>
 
-          <div className="text-4xl font-black font-sans tracking-tight mb-3" style={{ color: "#E5C17B" }}>
+          <div className="text-4xl font-bold font-serif tracking-tight mb-3">
             {percentage}%
           </div>
 
           <div className="grid grid-cols-2 gap-3 text-center">
-            <div className="bg-white/[0.04] p-2.5 rounded-[12px] border border-white/[0.08]">
-              <div className="text-[10px] text-white/[0.58] font-bold uppercase tracking-wider font-mono">Completed</div>
+            <div className="bg-white/10 p-2.5 rounded-[12px] border border-white/10">
+              <div className="text-[10px] text-white/90 font-bold uppercase tracking-wider font-mono">Completed</div>
               <div className="text-base font-black text-white">{completedCount} Topics</div>
             </div>
-            <div className="bg-white/[0.04] p-2.5 rounded-[12px] border border-white/[0.08]">
-              <div className="text-[10px] text-white/[0.58] font-bold uppercase tracking-wider font-mono">Remaining</div>
+            <div className="bg-white/5 p-2.5 rounded-[12px] border border-white/5">
+              <div className="text-[10px] text-white/70 font-bold uppercase tracking-wider font-mono">Remaining</div>
               <div className="text-base font-black text-white">{remainingCount} Topics</div>
             </div>
           </div>
 
           {percentage === 100 && (
-            <div className="mt-3 bg-[rgba(229,193,123,0.14)] rounded-[12px] p-2.5 border border-[rgba(229,193,123,0.35)] text-[#E5C17B] text-center">
-              <p className="text-[11px] font-black tracking-wide">
-                🏆 SYLLABUS FULLY MASTERED!
+            <div className="mt-3 bg-amber-400/20 backdrop-blur-md rounded-[12px] p-2.5 border border-amber-300/30 text-white text-center animate-pulse">
+              <p className="text-[11px] font-black tracking-wide text-amber-250">
+                🏆 SYLLABUS FULLY MASTERED! 🎉
               </p>
             </div>
           )}
         </div>
 
         {percentage === 100 ? (
-          <div className="text-xs font-bold text-[#E5C17B] mt-4 flex items-center gap-1.5 border-t border-white/[0.08] pt-3">
-            <span>All completed! Great consistency.</span>
+          <div className="text-xs font-black text-amber-300 mt-4 flex items-center gap-1.5 border-t border-white/20 pt-3 animate-bounce">
+            <span className="text-sm">🎉</span>
+            <span>All completed! You are awesome! 🚀</span>
           </div>
         ) : (
-          <div className="text-xs text-white/[0.58] mt-4 flex items-center gap-1.5 border-t border-white/[0.08] pt-3 font-medium">
-            <Award className="w-4 h-4" style={{ color: "#E5C17B" }} />
+          <div className="text-xs text-white/90 mt-4 flex items-center gap-1.5 border-t border-white/15 pt-3 font-medium">
+            <Award className="w-4 h-4 text-white" />
             <span>Total Syllabus: {totalTopicsCount} items</span>
           </div>
         )}

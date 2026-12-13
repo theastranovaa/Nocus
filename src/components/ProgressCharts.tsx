@@ -3,29 +3,35 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { BarChart3, LineChart as LineChartIcon } from "lucide-react";
 import { Syllabus } from "../types";
 
+// Custom premium bar tooltip displaying full details
+const getBarColor = (percentage: number) => {
+  if (percentage < 50) return "#ef4444"; // red
+  if (percentage < 100) return "#eab308"; // yellow/amber
+  return "#10b981"; // green
+};
+
 const CustomBarTooltip = ({ active, payload }: any) => {
   if (active && payload && payload.length) {
     const data = payload[0].payload;
+    const barColor = getBarColor(data.Percentage);
+    const textClass = data.Percentage === 100 
+      ? "text-emerald-400 font-bold" 
+      : data.Percentage < 50 
+        ? "text-rose-400 font-bold" 
+        : "text-amber-400 font-bold";
 
     return (
-      <div
-        className="text-white p-3 rounded-xl text-xs space-y-1.5 max-w-xs"
-        style={{
-          background: "#0D0D10",
-          border: "1px solid rgba(229, 193, 123, 0.28)",
-          boxShadow: "0 16px 36px rgba(0, 0, 0, 0.9)",
-        }}
-      >
-        <p className="font-bold text-white text-xs leading-snug">{data.fullName}</p>
-        <div className="flex items-center justify-between gap-4 pt-1.5 border-t border-white/[0.08]">
-          <p className="font-semibold flex items-center gap-1.5 text-[11px] text-white/[0.72]">
-            <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: "#E5C17B" }} />
+      <div className="bg-slate-900 border border-slate-800 text-white p-3 rounded-xl shadow-xl text-xs space-y-1.5 backdrop-blur-xs max-w-xs">
+        <p className="font-bold text-slate-100 text-xs leading-snug">{data.fullName}</p>
+        <div className="flex items-center justify-between pt-1 border-t border-slate-800/80">
+          <p className="font-semibold flex items-center gap-1.5 text-[11px] text-slate-300">
+            <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: barColor }} />
             <span>Progress:</span>
-            <span className="font-bold" style={{ color: "#E5C17B" }}>
+            <span className={textClass}>
               {data.Percentage}%
             </span>
           </p>
-          <span className="text-white/[0.55] text-[10px] font-mono">
+          <span className="text-slate-400 text-[10px] font-mono">
             {data.Completed}/{data.Completed + data.Remaining} topics
           </span>
         </div>
@@ -109,24 +115,34 @@ export default function ProgressCharts({ syllabus }: ProgressChartsProps) {
   };
 
   const weeklyData = getWeeklyData();
+  const maxWeeklyValue = Math.max(...weeklyData.map((d) => d.Completed), 0);
+
+  // Line dot color system: red for low (< 20% max or standard low count), yellow for medium, green for high.
+  const getLineDotColor = (value: number) => {
+    if (maxWeeklyValue > 15) {
+      if (value < 20) return "#ef4444"; // red
+      if (value < 50) return "#eab308"; // yellow
+      return "#10b981"; // green
+    } else {
+      // Dynamic fallback for smaller workloads
+      if (value === 0) return "#ef4444";
+      if (value < 3) return "#eab308";
+      return "#10b981";
+    }
+  };
+
   // Custom Line Tooltip
   const CustomLineTooltip = ({ active, payload }: any) => {
     if (active && payload && payload.length) {
       const data = payload[0].payload;
+      const dotColor = getLineDotColor(data.Completed);
       return (
-        <div
-          className="text-white p-2.5 rounded-xl text-xs space-y-1"
-          style={{
-            background: "#0D0D10",
-            border: "1px solid rgba(229, 193, 123, 0.28)",
-            boxShadow: "0 16px 36px rgba(0, 0, 0, 0.9)",
-          }}
-        >
-          <p className="font-bold text-white">{data.name} Activity</p>
-          <p className="font-semibold flex items-center gap-1.5 mt-0.5 text-white/[0.72]">
-            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: "#E5C17B" }} />
+        <div className="bg-slate-900 border border-slate-800 text-white p-2.5 rounded-xl shadow-xl text-xs space-y-1 backdrop-blur-xs">
+          <p className="font-bold text-slate-200">{data.name} Activity</p>
+          <p className="font-semibold flex items-center gap-1.5 mt-0.5">
+            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: dotColor }} />
             <span>Completed:</span>
-            <span className="font-bold" style={{ color: "#E5C17B" }}>
+            <span className="text-emerald-400 font-bold">
               {data.Completed} {data.Completed === 1 ? "topic" : "topics"}
             </span>
           </p>
@@ -139,48 +155,41 @@ export default function ProgressCharts({ syllabus }: ProgressChartsProps) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
       {/* Subject-Wise Progress Chart */}
-      <div className="liquid-glass p-4 sm:p-5 rounded-[24px] chart-container-gpu">
-        <h3 className="text-xs font-bold text-white uppercase tracking-widest mb-3.5 font-sans flex items-center gap-2">
-          <BarChart3 className="w-4 h-4" style={{ color: "#E5C17B" }} />
+      <div className="bg-surface-app border border-hairline-app p-4 sm:p-5 rounded-[24px] shadow-none chart-container-gpu">
+        <h3 className="text-xs font-bold text-ink-app uppercase tracking-widest mb-3.5 font-serif flex items-center gap-2">
+          <BarChart3 className="w-4 h-4 text-primary-app" />
           Unit-wise Progress (%)
         </h3>
         <div className="h-64 w-full focus:outline-none select-none border-none">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={unitData} margin={{ top: 20, right: 10, left: -25, bottom: 5 }}>
-              <defs>
-                <linearGradient id="champagneBarGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#F3D59B" />
-                  <stop offset="100%" stopColor="#D4A857" />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="rgba(255, 255, 255, 0.07)" />
+              <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#e2e8f0" className="dark:stroke-white/[0.04]" />
               <XAxis 
                 dataKey="name" 
-                tick={{ fill: "rgba(255, 255, 255, 0.58)", fontSize: 11, fontWeight: "600" }} 
+                tick={{ fill: "#94a3b8", fontSize: 11, fontWeight: "600" }} 
                 height={25}
                 interval={0}
               />
               <YAxis 
                 domain={[0, 100]} 
                 ticks={[0, 20, 40, 60, 80, 100]}
-                tick={{ fill: "rgba(255, 255, 255, 0.58)", fontSize: 11 }} 
+                tick={{ fill: "#94a3b8", fontSize: 11 }} 
                 tickFormatter={(val) => `${val}%`}
                 padding={{ top: 15, bottom: 0 }}
               />
-              <Tooltip content={<CustomBarTooltip />} cursor={{ fill: "rgba(255, 255, 255, 0.04)" }} />
-              <Bar dataKey="Percentage" radius={[8, 8, 0, 0]} barSize={36}>
-                {unitData.map((_, index) => (
+              <Tooltip content={<CustomBarTooltip />} cursor={{ fill: "transparent" }} />
+              <Bar dataKey="Percentage" radius={[6, 6, 0, 0]} barSize={36}>
+                {unitData.map((entry, index) => (
                   <Cell 
                     key={`cell-${index}`} 
-                    fill="url(#champagneBarGrad)"
-                    style={{ filter: "drop-shadow(0 0 10px rgba(229, 193, 123, 0.25))" }}
+                    fill={getBarColor(entry.Percentage)} 
                   />
                 ))}
                 <LabelList 
                   dataKey="Percentage" 
                   position="top" 
                   formatter={(val: number) => `${val}%`} 
-                  style={{ fill: "rgba(255, 255, 255, 0.72)", fontSize: 10, fontWeight: "600" }} 
+                  style={{ fill: "#64748b", fontSize: 10, fontWeight: "600" }} 
                 />
               </Bar>
             </BarChart>
@@ -189,50 +198,52 @@ export default function ProgressCharts({ syllabus }: ProgressChartsProps) {
       </div>
 
       {/* Weekly Progress Chart */}
-      <div className="liquid-glass p-4 sm:p-5 rounded-[24px] chart-container-gpu">
-        <h3 className="text-xs font-bold text-white uppercase tracking-widest mb-3.5 font-sans flex items-center gap-2">
-          <LineChartIcon className="w-4 h-4" style={{ color: "#E5C17B" }} />
+      <div className="bg-surface-app border border-hairline-app p-4 sm:p-5 rounded-[24px] shadow-none chart-container-gpu">
+        <h3 className="text-xs font-bold text-ink-app uppercase tracking-widest mb-3.5 font-serif flex items-center gap-2">
+          <LineChartIcon className="w-4 h-4 text-primary-app" />
           Weekly Study Output (Topics Completed)
         </h3>
         <div className="h-64 w-full focus:outline-none select-none border-none">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={weeklyData} margin={{ top: 20, right: 10, left: -25, bottom: 5 }}>
-              <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="rgba(255, 255, 255, 0.07)" />
-              <XAxis dataKey="name" tick={{ fill: "rgba(255, 255, 255, 0.58)", fontSize: 11 }} />
-              <YAxis allowDecimals={false} tick={{ fill: "rgba(255, 255, 255, 0.58)", fontSize: 11 }} />
+              <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#e2e8f0" className="dark:stroke-white/[0.04]" />
+              <XAxis dataKey="name" tick={{ fill: "#94a3b8", fontSize: 11 }} />
+              <YAxis allowDecimals={false} tick={{ fill: "#94a3b8", fontSize: 11 }} />
               <Tooltip content={<CustomLineTooltip />} cursor={{ fill: "transparent" }} />
               <Line 
                 type="monotone" 
                 dataKey="Completed" 
-                stroke="#E5C17B" 
+                stroke="var(--primary)" 
                 strokeWidth={3}
                 dot={(props: any) => {
                   const { cx, cy, payload } = props;
+                  const color = getLineDotColor(payload.Completed);
                   return (
                     <circle
                       key={`dot-${payload.name}`}
                       cx={cx}
                       cy={cy}
                       r={5}
-                      fill="#0A0A0C"
-                      stroke="#E5C17B"
-                      strokeWidth={2.5}
+                      fill={color}
+                      stroke="#fff"
+                      strokeWidth={2}
                       className="transition-all duration-150"
                     />
                   );
                 }}
                 activeDot={(props: any) => {
                   const { cx, cy, payload } = props;
+                  const color = getLineDotColor(payload.Completed);
                   return (
                     <circle
                       key={`active-dot-${payload.name}`}
                       cx={cx}
                       cy={cy}
                       r={7}
-                      fill="#E5C17B"
-                      stroke="#0A0A0C"
+                      fill={color}
+                      stroke="#fff"
                       strokeWidth={2.5}
-                      style={{ filter: "drop-shadow(0 0 8px rgba(229, 193, 123, 0.45))" }}
+                      style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,0.15))" }}
                     />
                   );
                 }}
