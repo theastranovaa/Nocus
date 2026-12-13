@@ -12,12 +12,14 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { Reveal, StaggerGroup, StaggerItem, MOTION_CONFIG } from "./motion";
+import BetterAuthForm from "./BetterAuthForm";
 
 interface LandingPageProps {
-  onEnterApp?: () => void;
+  onEnterGuest?: () => void;
 }
 
-export default function LandingPage({ onEnterApp }: LandingPageProps) {
+export default function LandingPage({ onEnterGuest }: LandingPageProps) {
+  const [authMode, setAuthMode] = useState<"sign-in" | "sign-up">("sign-in");
   const [isScrolled, setIsScrolled] = useState(false);
 
   const { scrollY } = useScroll();
@@ -27,12 +29,10 @@ export default function LandingPage({ onEnterApp }: LandingPageProps) {
     });
   }, [scrollY]);
 
-  const handleEnterWorkspace = () => {
-    if (onEnterApp) {
-      onEnterApp();
-    } else {
-      const el = document.getElementById("auth-card");
-      if (el) el.scrollIntoView({ behavior: "smooth" });
+  const scrollToAuth = () => {
+    const el = document.getElementById("auth-card");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
     }
   };
 
@@ -73,7 +73,7 @@ export default function LandingPage({ onEnterApp }: LandingPageProps) {
     <div className="min-h-screen bg-transparent text-white font-sans antialiased selection:bg-white/20 selection:text-white relative overflow-x-hidden flex flex-col p-2 sm:p-4">
       {/* Frameless Luxury Liquid-Glass Desktop Container */}
       <div className="flex-1 flex flex-col max-w-7xl w-full mx-auto rounded-3xl border border-white/[0.14] border-t-[rgba(243,213,155,0.28)] bg-[rgba(16,16,20,0.45)] backdrop-blur-[32px] shadow-[0_20px_40px_rgba(0,0,0,0.6)] overflow-hidden">
-        {/* Header with Minimal Window Controls */}
+        {/* Header */}
         <header
           className={`sticky top-0 z-50 px-5 sm:px-8 py-3.5 transition-all duration-300 ${
             isScrolled
@@ -107,10 +107,10 @@ export default function LandingPage({ onEnterApp }: LandingPageProps) {
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: MOTION_CONFIG.tapScale }}
                 transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                onClick={handleEnterWorkspace}
+                onClick={onEnterGuest || scrollToAuth}
                 className="pl-4 pr-1.5 py-1.5 bg-white/[0.08] hover:bg-[rgba(229,193,123,0.16)] border border-white/[0.14] hover:border-[rgba(229,193,123,0.35)] text-white text-xs font-semibold rounded-full cursor-pointer flex items-center gap-2.5 transition-all"
               >
-                <span>Open Workspace</span>
+                <span>{onEnterGuest ? "Open Workspace" : "Sign In"}</span>
                 <span className="rave-circle-btn !w-7 !h-7">
                   <ArrowRight className="w-3.5 h-3.5" />
                 </span>
@@ -185,7 +185,7 @@ export default function LandingPage({ onEnterApp }: LandingPageProps) {
               </div>
             </div>
 
-            {/* Right Column: Minimal Acrylic Workspace Card */}
+            {/* Right Column: Better Auth & Guest Workspace Card */}
             <div id="auth-card" className="lg:col-span-5 flex justify-center w-full">
               <motion.div
                 initial={{ opacity: 0, scale: 0.96 }}
@@ -193,30 +193,54 @@ export default function LandingPage({ onEnterApp }: LandingPageProps) {
                 transition={{ delay: 0.15, duration: 0.45, ease: MOTION_CONFIG.ease }}
                 className="w-full max-w-md liquid-glass rounded-3xl p-7 relative overflow-hidden"
               >
-                <div className="text-center mb-6">
+                <div className="text-center mb-5">
                   <div className="inline-flex w-12 h-12 rounded-2xl mb-3 p-1.5 items-center justify-center bg-[rgba(229,193,123,0.10)] border border-[rgba(229,193,123,0.22)]">
                     <img src="/nocus-logo.png" alt="nocus logo" className="w-full h-full object-contain" />
                   </div>
                   <h3 className="text-xl font-bold text-white tracking-tight">Welcome to Nocus</h3>
                   <p className="text-xs text-white/[0.58] mt-1">
-                    Enter the workspace to preview and design your study dashboard
+                    Sign in to sync your study schedule & progress
                   </p>
                 </div>
 
-                <motion.button
-                  type="button"
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: MOTION_CONFIG.tapScale }}
-                  onClick={handleEnterWorkspace}
-                  className="w-full py-3.5 px-5 bg-gradient-to-r from-[#F3D59B] to-[#E5C17B] text-[#0A0A0C] hover:brightness-105 text-sm font-bold rounded-full cursor-pointer flex items-center justify-center gap-2 shadow-[0_8px_24px_rgba(229,193,123,0.25)] transition-all"
-                >
-                  <span>Continue to Workspace</span>
-                  <ArrowRight className="w-4 h-4" style={{ color: "#0A0A0C" }} />
-                </motion.button>
+                {/* Mode Switcher Tabs */}
+                <div className="flex items-center p-1 bg-white/[0.05] border border-white/[0.12] rounded-full mb-5 w-full">
+                  <button
+                    type="button"
+                    onClick={() => setAuthMode("sign-in")}
+                    className={`flex-1 py-2 text-xs font-bold rounded-full transition-all cursor-pointer select-none text-center ${
+                      authMode === "sign-in"
+                        ? "bg-gradient-to-r from-[#F3D59B] to-[#D4A857] text-[#0A0A0C]"
+                        : "text-white/[0.6] hover:text-white"
+                    }`}
+                  >
+                    Sign In
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAuthMode("sign-up")}
+                    className={`flex-1 py-2 text-xs font-bold rounded-full transition-all cursor-pointer select-none text-center ${
+                      authMode === "sign-up"
+                        ? "bg-gradient-to-r from-[#F3D59B] to-[#D4A857] text-[#0A0A0C]"
+                        : "text-white/[0.6] hover:text-white"
+                    }`}
+                  >
+                    Create Account
+                  </button>
+                </div>
 
-                <p className="text-[11px] text-white/[0.48] text-center mt-4">
-                  Authentication (Better Auth) will be connected soon.
-                </p>
+                <BetterAuthForm mode={authMode} />
+
+                {onEnterGuest && (
+                  <button
+                    type="button"
+                    onClick={onEnterGuest}
+                    className="w-full mt-4 py-2.5 px-4 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] text-white/80 hover:text-white text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-2"
+                  >
+                    <span>Continue as Guest</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </motion.div>
             </div>
           </div>

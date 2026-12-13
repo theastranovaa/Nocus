@@ -2,13 +2,17 @@ import { GoogleGenAI, Type } from "@google/genai";
 import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { createClient } from "@libsql/client/web";
+import { createAuth, ensureBetterAuthTables } from "./src/lib/auth";
 
 export interface Env {
   ASSETS: { fetch: (request: Request) => Promise<Response> };
   TURSO_DATABASE_URL?: string;
   TURSO_AUTH_TOKEN?: string;
-  CLERK_SECRET_KEY?: string;
-  CLERK_PUBLISHABLE_KEY?: string;
+  BETTER_AUTH_SECRET?: string;
+  BETTER_AUTH_URL?: string;
+  BETTER_AUTH_API_KEY?: string;
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
   OPENAI_API_KEY?: string;
   GEMINI_API_KEY?: string;
   R2_ACCOUNT_ID?: string;
@@ -30,19 +34,37 @@ function checkRequiredEnv(env: Env, requiredKeys: (keyof Env)[]): string | null 
   return null;
 }
 
-function parseWorkerAuth(request: Request): string | null {
-  const authHeader = request.headers.get("authorization") || request.headers.get("Authorization");
-  if (!authHeader || !authHeader.startsWith("Bearer ")) return null;
-  const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+async function getWorkerAuth(env: Env, requestUrl: string) {
+  const tursoClient = getWorkerTursoClient(env);
+  if (!tursoClient) return null;
+  await ensureBetterAuthTables(tursoClient);
+  const origin = new URL(requestUrl).origin;
+  const secret = (env.BETTER_AUTH_SECRET || "nocus-dev-secret-change-in-production-32chars").trim();
+  const baseURL = (env.BETTER_AUTH_URL || origin).trim();
+  const allowedOrigins = (env.ALLOWED_ORIGINS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  return createAuth({
+    tursoClient,
+    secret,
+    baseURL,
+    trustedOrigins: [origin, ...allowedOrigins],
+    googleClientId: (env.GOOGLE_CLIENT_ID || "").trim() || undefined,
+    googleClientSecret: (env.GOOGLE_CLIENT_SECRET || "").trim() || undefined,
+    betterAuthApiKey: (env.BETTER_AUTH_API_KEY || "").trim() || undefined,
+  });
+}
+
+async function authenticateWorkerUser(request: Request, env: Env): Promise<string | null> {
   try {
-    const parts = token.split(".");
-    if (parts.length !== 3) return null;
-    const payload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
-    if (payload.exp && Date.now() >= payload.exp * 1000) {
-      return null;
-    }
-    return payload.sub || null;
-  } catch {
+    const auth = await getWorkerAuth(env, request.url);
+    if (!auth) return null;
+    const session = await auth.api.getSession({ headers: request.headers });
+    return session?.user?.id ?? null;
+  } catch (err) {
+    console.warn("Worker Better Auth session check note:", err);
     return null;
   }
 }
@@ -267,7 +289,35 @@ export default {
 
     // Handle CORS preflight
     if (request.method === "OPTIONS") {
-      return new Response(null, { headers: corsHeaders() });
+      const origin = request.headers.get("Origin") || "*";
+      return new Response(null, {
+        headers: {
+          "Access-Control-Allow-Origin": origin,
+          "Access-Control-Allow-Credentials": "true",
+          "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+          "Access-Control-Allow-Headers": "Content-Type, Authorization, Cookie",
+        },
+      });
+    }
+
+    // Better Auth handler (/api/auth/*)
+    if (url.pathname.startsWith("/api/auth")) {
+      const auth = await getWorkerAuth(env, request.url);
+      if (!auth) {
+        return jsonResponse(
+          { error: "Auth database service unavailable. Check TURSO_DATABASE_URL and TURSO_AUTH_TOKEN secrets." },
+          503,
+        );
+      }
+      const res = await auth.handler(request);
+      const origin = request.headers.get("Origin");
+      if (origin) {
+        const headers = new Headers(res.headers);
+        headers.set("Access-Control-Allow-Origin", origin);
+        headers.set("Access-Control-Allow-Credentials", "true");
+        return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+      }
+      return res;
     }
 
     // Health check endpoint
@@ -282,7 +332,7 @@ export default {
         return jsonResponse({ error: "Database service unavailable." }, 503);
       }
 
-      const verifiedUserId = parseWorkerAuth(request);
+      const verifiedUserId = await authenticateWorkerUser(request, env);
 
       if (request.method === "GET") {
         const paramUserId = url.searchParams.get("userId");
@@ -391,7 +441,7 @@ export default {
     if (url.pathname === "/api/vault/files") {
       const tursoClient = getWorkerTursoClient(env);
       if (!tursoClient) return jsonResponse({ error: "Database service unavailable." }, 503);
-      const verifiedUserId = parseWorkerAuth(request);
+      const verifiedUserId = await authenticateWorkerUser(request, env);
 
       if (request.method === "GET") {
         const paramUserId = url.searchParams.get("userId");
@@ -481,7 +531,7 @@ export default {
     if (url.pathname === "/api/vault/folder/rename" && request.method === "PATCH") {
       const tursoClient = getWorkerTursoClient(env);
       if (!tursoClient) return jsonResponse({ error: "Database service unavailable." }, 503);
-      const verifiedUserId = parseWorkerAuth(request);
+      const verifiedUserId = await authenticateWorkerUser(request, env);
       const { oldFolder, newFolder, userId } = (await request.json().catch(() => ({}))) as any;
       const targetUserId = verifiedUserId || userId;
       if (!targetUserId || !oldFolder || !newFolder) return jsonResponse({ error: "Missing parameters" }, 400);
@@ -500,7 +550,7 @@ export default {
     if (url.pathname === "/api/vault/folder" && request.method === "DELETE") {
       const tursoClient = getWorkerTursoClient(env);
       if (!tursoClient) return jsonResponse({ error: "Database service unavailable." }, 503);
-      const verifiedUserId = parseWorkerAuth(request);
+      const verifiedUserId = await authenticateWorkerUser(request, env);
       const folder = url.searchParams.get("folder");
       const paramUserId = url.searchParams.get("userId");
       const targetUserId = verifiedUserId || paramUserId;
@@ -520,7 +570,7 @@ export default {
     if (url.pathname === "/api/vault/file/move" && request.method === "PATCH") {
       const tursoClient = getWorkerTursoClient(env);
       if (!tursoClient) return jsonResponse({ error: "Database service unavailable." }, 503);
-      const verifiedUserId = parseWorkerAuth(request);
+      const verifiedUserId = await authenticateWorkerUser(request, env);
       const { id, targetFolder, userId } = (await request.json().catch(() => ({}))) as any;
       const targetUserId = verifiedUserId || userId;
       if (!id || !targetFolder || !targetUserId) return jsonResponse({ error: "Missing parameters" }, 400);
@@ -539,7 +589,7 @@ export default {
     if (url.pathname === "/api/vault/file/trash" && request.method === "PATCH") {
       const tursoClient = getWorkerTursoClient(env);
       if (!tursoClient) return jsonResponse({ error: "Database service unavailable." }, 503);
-      const verifiedUserId = parseWorkerAuth(request);
+      const verifiedUserId = await authenticateWorkerUser(request, env);
       const { id, isTrash, userId } = (await request.json().catch(() => ({}))) as any;
       const targetUserId = verifiedUserId || userId;
       if (!id || !targetUserId) return jsonResponse({ error: "Missing parameters" }, 400);
@@ -558,7 +608,7 @@ export default {
     if (url.pathname === "/api/vault/trash" && request.method === "DELETE") {
       const tursoClient = getWorkerTursoClient(env);
       if (!tursoClient) return jsonResponse({ error: "Database service unavailable." }, 503);
-      const verifiedUserId = parseWorkerAuth(request);
+      const verifiedUserId = await authenticateWorkerUser(request, env);
       const paramUserId = url.searchParams.get("userId");
       const targetUserId = verifiedUserId || paramUserId;
       if (!targetUserId) return jsonResponse({ error: "Missing userId" }, 400);
@@ -777,7 +827,7 @@ Return ONLY a JSON object with this exact structure:
           return jsonResponse({ error: "Storage service is currently unavailable." }, 503);
         }
 
-        const verifiedUserId = parseWorkerAuth(request);
+        const verifiedUserId = await authenticateWorkerUser(request, env);
         const body: any = await request.json().catch(() => ({}));
         const { fileName, fileSize, mimeType, folder } = body;
         const targetUserId = verifiedUserId || body.userId;
@@ -827,7 +877,7 @@ Return ONLY a JSON object with this exact structure:
     if (url.pathname.startsWith("/api/vault/download-url/")) {
       try {
         const fileKey = decodeURIComponent(url.pathname.replace("/api/vault/download-url/", ""));
-        const verifiedUserId = parseWorkerAuth(request);
+        const verifiedUserId = await authenticateWorkerUser(request, env);
 
         if (verifiedUserId && !fileKey.startsWith(verifiedUserId + "/") && !fileKey.startsWith("vault/")) {
           return jsonResponse({ error: "Forbidden: Cannot access another user's file" }, 403);
@@ -864,7 +914,7 @@ Return ONLY a JSON object with this exact structure:
           return jsonResponse({ error: "fileKey is required" }, 400);
         }
 
-        const verifiedUserId = parseWorkerAuth(request);
+        const verifiedUserId = await authenticateWorkerUser(request, env);
         if (verifiedUserId && !fileKey.startsWith(verifiedUserId + "/") && !fileKey.startsWith("vault/")) {
           return jsonResponse({ error: "Forbidden: Cannot delete another user's file" }, 403);
         }

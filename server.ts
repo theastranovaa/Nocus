@@ -8,12 +8,10 @@ import { S3Client, PutObjectCommand, GetObjectCommand, DeleteObjectCommand } fro
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import dotenv from "dotenv";
 import { createClient as createTursoClient } from "@libsql/client/web";
-import { createClerkClient, verifyToken } from "@clerk/backend";
+import { toNodeHandler, fromNodeHeaders } from "better-auth/node";
+import { createAuth, ensureBetterAuthTables } from "./src/lib/auth";
 
 dotenv.config();
-
-const clerkSecret = (process.env.CLERK_SECRET_KEY || "").trim();
-const clerkBackend = clerkSecret ? createClerkClient({ secretKey: clerkSecret }) : null;
 
 
 // Lazy initialization of the OpenAI client
@@ -375,22 +373,67 @@ async function startServer() {
   const app = express();
   const PORT = 3000;
 
-  // Set body payload limits (25MB is plenty for multi-page PDF documents)
-  app.use(express.json({ limit: "25mb" }));
-  app.use(express.urlencoded({ extended: true, limit: "25mb" }));
+  // Turso Database Client (Server-side only)
+  const rawTursoUrl = (process.env.TURSO_DATABASE_URL || "").trim();
+  const tursoHttpUrl = rawTursoUrl.replace(/^libsql:\/\//, "https://");
+  const tursoToken = (process.env.TURSO_AUTH_TOKEN || "").trim();
 
-  // Strict CORS headers
+  let tursoClient: any = null;
+  if (tursoHttpUrl && tursoToken) {
+    try {
+      tursoClient = createTursoClient({
+        url: tursoHttpUrl,
+        authToken: tursoToken,
+      });
+    } catch (err) {
+      console.warn("Failed to initialize Turso client in server.ts:", err);
+    }
+  }
+
+  const betterAuthSecret = (process.env.BETTER_AUTH_SECRET || "nocus-dev-secret-change-in-production-32chars").trim();
+  const betterAuthUrl = (process.env.BETTER_AUTH_URL || process.env.APP_URL || "http://localhost:3000").trim();
+  const allowedOrigins = (process.env.ALLOWED_ORIGINS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const auth = tursoClient
+    ? createAuth({
+        tursoClient,
+        secret: betterAuthSecret,
+        baseURL: betterAuthUrl,
+        trustedOrigins: allowedOrigins,
+        googleClientId: (process.env.GOOGLE_CLIENT_ID || "").trim() || undefined,
+        googleClientSecret: (process.env.GOOGLE_CLIENT_SECRET || "").trim() || undefined,
+        betterAuthApiKey: (process.env.BETTER_AUTH_API_KEY || "").trim() || undefined,
+      })
+    : null;
+
+  // Strict CORS headers (supports credentials for Better Auth cookies + Bearer tokens for mobile)
   app.use((req, res, next) => {
     const origin = req.headers.origin || "";
-    // Allow local development and production hosted domains
     res.setHeader("Access-Control-Allow-Origin", origin || "*");
+    res.setHeader("Access-Control-Allow-Credentials", "true");
     res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, Cookie");
     if (req.method === "OPTIONS") {
       return res.sendStatus(200);
     }
     next();
   });
+
+  // Mount Better Auth handler BEFORE express.json() so raw request body is preserved
+  app.all("/api/auth/*", async (req, res) => {
+    if (!auth || !tursoClient) {
+      return res.status(503).json({ error: "Auth database service is unavailable." });
+    }
+    await ensureBetterAuthTables(tursoClient);
+    return toNodeHandler(auth)(req, res);
+  });
+
+  // Set body payload limits (25MB is plenty for multi-page PDF documents)
+  app.use(express.json({ limit: "25mb" }));
+  app.use(express.urlencoded({ extended: true, limit: "25mb" }));
 
   // In-memory rate limiting map for AI endpoints
   const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
@@ -408,26 +451,19 @@ async function startServer() {
     return true;
   }
 
-  // Helper to authenticate Clerk session token from Authorization: Bearer <token>
+  // Helper to authenticate Better Auth session (via cookie or Authorization: Bearer <token>)
   async function authenticateUser(req: express.Request): Promise<string | null> {
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    if (!auth || !tursoClient) return null;
+    try {
+      await ensureBetterAuthTables(tursoClient);
+      const session = await auth.api.getSession({
+        headers: fromNodeHeaders(req.headers),
+      });
+      return session?.user?.id ?? null;
+    } catch (err) {
+      console.warn("Better Auth session check note:", err);
       return null;
     }
-    const token = authHeader.split(" ")[1];
-    if (!token) return null;
-
-    if (clerkSecret) {
-      try {
-        const decoded = await verifyToken(token, { secretKey: clerkSecret });
-        if (decoded && decoded.sub) {
-          return decoded.sub;
-        }
-      } catch (err) {
-        console.warn("Clerk token verification note:", err);
-      }
-    }
-    return null;
   }
 
   // API Route: Check Server Health
@@ -1054,23 +1090,6 @@ Example format:
       res.status(500).json({ error: "Failed to delete file from storage." });
     }
   });
-
-  // Turso Database Client (Server-side only)
-  const rawTursoUrl = (process.env.TURSO_DATABASE_URL || "").trim();
-  const tursoHttpUrl = rawTursoUrl.replace(/^libsql:\/\//, "https://");
-  const tursoToken = (process.env.TURSO_AUTH_TOKEN || "").trim();
-
-  let tursoClient: any = null;
-  if (tursoHttpUrl && tursoToken) {
-    try {
-      tursoClient = createTursoClient({
-        url: tursoHttpUrl,
-        authToken: tursoToken,
-      });
-    } catch (err) {
-      console.warn("Failed to initialize Turso client in server.ts:", err);
-    }
-  }
 
   // Ensure Turso tables exist
   let tablesReady = false;

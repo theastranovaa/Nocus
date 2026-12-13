@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { useAuth, useUser } from "@clerk/clerk-expo";
 import type { KeepNote, Syllabus } from "@shared/types";
+import { authClient } from "../lib/auth-client";
 import {
   fetchSyllabusesFromApi,
   loadCachedSyllabuses,
@@ -30,9 +30,10 @@ interface SyllabusContextValue {
 const SyllabusContext = createContext<SyllabusContextValue | null>(null);
 
 export function SyllabusProvider({ children }: { children: React.ReactNode }) {
-  const { isSignedIn, getToken } = useAuth();
-  const { user } = useUser();
-  const userId = user?.id ?? "";
+  const { data: sessionData } = authClient.useSession();
+  const isSignedIn = !!sessionData?.user;
+  const userId = sessionData?.user?.id ?? "guest";
+  const sessionToken = sessionData?.session?.token ?? null;
 
   const [syllabuses, setSyllabuses] = useState<Syllabus[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -40,16 +41,10 @@ export function SyllabusProvider({ children }: { children: React.ReactNode }) {
   const [syncing, setSyncing] = useState(false);
 
   useEffect(() => {
-    setMobileAuthTokenGetter(getToken);
-  }, [getToken]);
+    setMobileAuthTokenGetter(async () => sessionToken);
+  }, [sessionToken]);
 
   const refreshSyllabuses = useCallback(async () => {
-    if (!isSignedIn || !userId) {
-      setSyllabuses([]);
-      setLoading(false);
-      return;
-    }
-
     setSyncing(true);
     try {
       const cached = await loadCachedSyllabuses(userId);
@@ -58,19 +53,21 @@ export function SyllabusProvider({ children }: { children: React.ReactNode }) {
         setActiveId((prev) => prev ?? cached[0].id);
       }
 
-      const remote = await fetchSyllabusesFromApi(userId);
-      if (remote) {
-        setSyllabuses(remote);
-        await saveCachedSyllabuses(userId, remote);
-        if (remote.length > 0) {
-          setActiveId((prev) => (prev && remote.some((s) => s.id === prev) ? prev : remote[0].id));
+      if (isSignedIn && sessionData?.user?.id) {
+        const remote = await fetchSyllabusesFromApi(userId);
+        if (remote) {
+          setSyllabuses(remote);
+          await saveCachedSyllabuses(userId, remote);
+          if (remote.length > 0) {
+            setActiveId((prev) => (prev && remote.some((s) => s.id === prev) ? prev : remote[0].id));
+          }
         }
       }
     } finally {
       setLoading(false);
       setSyncing(false);
     }
-  }, [isSignedIn, userId]);
+  }, [isSignedIn, sessionData?.user?.id, userId]);
 
   useEffect(() => {
     refreshSyllabuses();
@@ -80,17 +77,18 @@ export function SyllabusProvider({ children }: { children: React.ReactNode }) {
 
   const commitUpdate = useCallback(
     async (updated: Syllabus) => {
-      if (!userId) return;
       setSyllabuses((prev) => {
         const next = prev.map((s) => (s.id === updated.id ? updated : s));
         saveCachedSyllabuses(userId, next);
         return next;
       });
-      setSyncing(true);
-      await syncSyllabusToApi(updated, userId);
-      setSyncing(false);
+      if (isSignedIn) {
+        setSyncing(true);
+        await syncSyllabusToApi(updated, userId);
+        setSyncing(false);
+      }
     },
-    [userId],
+    [isSignedIn, userId],
   );
 
   const toggleTopic = useCallback(
@@ -164,18 +162,19 @@ export function SyllabusProvider({ children }: { children: React.ReactNode }) {
 
   const addSyllabus = useCallback(
     async (syllabus: Syllabus) => {
-      if (!userId) return;
       setSyllabuses((prev) => {
         const next = [syllabus, ...prev];
         saveCachedSyllabuses(userId, next);
         return next;
       });
       setActiveId(syllabus.id);
-      setSyncing(true);
-      await syncSyllabusToApi(syllabus, userId);
-      setSyncing(false);
+      if (isSignedIn) {
+        setSyncing(true);
+        await syncSyllabusToApi(syllabus, userId);
+        setSyncing(false);
+      }
     },
-    [userId],
+    [isSignedIn, userId],
   );
 
   const setTopicTargetDate = useCallback(

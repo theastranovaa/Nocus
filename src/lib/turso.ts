@@ -1,7 +1,7 @@
 import { Syllabus, VaultFile } from "../types";
 
 /**
- * Token Provider to attach Clerk session token to API requests.
+ * Token Provider to attach Better Auth session token to API requests.
  */
 let tokenGetter: (() => Promise<string | null>) | null = null;
 
@@ -20,7 +20,7 @@ export async function getAuthHeaders(): Promise<Record<string, string>> {
         headers["Authorization"] = `Bearer ${token}`;
       }
     } catch (e) {
-      console.warn("Could not retrieve Clerk session token:", e);
+      console.warn("Could not retrieve session token:", e);
     }
   }
   return headers;
@@ -42,6 +42,7 @@ export async function loadUserSyllabusesFromTurso(userId: string): Promise<Sylla
     const apiRes = await fetch(`/api/sync-syllabuses?userId=${encodeURIComponent(userId)}`, {
       method: "GET",
       headers,
+      credentials: "include",
     });
     if (apiRes.ok) {
       const data = await apiRes.json();
@@ -66,6 +67,7 @@ export async function syncSyllabusToTurso(s: Syllabus, userId: string): Promise<
     await fetch("/api/sync-syllabuses", {
       method: "POST",
       headers,
+      credentials: "include",
       body: JSON.stringify({ syllabus: s, userId }),
     });
   } catch (apiErr) {
@@ -79,6 +81,7 @@ export async function deleteSyllabusFromTurso(id: string, userId: string): Promi
     await fetch(`/api/sync-syllabuses?id=${encodeURIComponent(id)}&userId=${encodeURIComponent(userId)}`, {
       method: "DELETE",
       headers,
+      credentials: "include",
     });
   } catch (apiErr) {
     console.error("API delete error:", apiErr);
@@ -94,6 +97,7 @@ export async function loadVaultFilesFromTurso(userId: string): Promise<VaultFile
     const res = await fetch(`/api/vault/files?userId=${encodeURIComponent(userId)}`, {
       method: "GET",
       headers,
+      credentials: "include",
     });
     if (res.ok) {
       const data = await res.json();
@@ -113,6 +117,7 @@ export async function syncVaultFileToTurso(file: VaultFile, userId: string): Pro
     await fetch("/api/vault/files", {
       method: "POST",
       headers,
+      credentials: "include",
       body: JSON.stringify({ file, userId }),
     });
   } catch (err) {
@@ -126,6 +131,7 @@ export async function deleteVaultFileFromTurso(id: string, userId: string): Prom
     await fetch(`/api/vault/files?id=${encodeURIComponent(id)}&userId=${encodeURIComponent(userId)}`, {
       method: "DELETE",
       headers,
+      credentials: "include",
     });
   } catch (err) {
     console.error("Error deleting vault file:", err);
@@ -138,6 +144,7 @@ export async function updateVaultFileFolder(oldFolder: string, newFolder: string
     await fetch("/api/vault/files/folder", {
       method: "PATCH",
       headers,
+      credentials: "include",
       body: JSON.stringify({ oldFolder, newFolder, userId }),
     });
   } catch (err) {
@@ -151,6 +158,7 @@ export async function deleteVaultFolderFiles(folder: string, userId: string): Pr
     await fetch(`/api/vault/files/folder?folder=${encodeURIComponent(folder)}&userId=${encodeURIComponent(userId)}`, {
       method: "DELETE",
       headers,
+      credentials: "include",
     });
   } catch (err) {
     console.error("Error deleting vault folder files:", err);
@@ -163,6 +171,7 @@ export async function moveVaultFileToFolder(fileId: string, folder: string, user
     await fetch("/api/vault/files/move", {
       method: "PATCH",
       headers,
+      credentials: "include",
       body: JSON.stringify({ fileId, folder, userId }),
     });
   } catch (err) {
@@ -176,6 +185,7 @@ export async function setVaultFileTrash(fileId: string, isTrashed: boolean, user
     await fetch("/api/vault/files/trash", {
       method: "PATCH",
       headers,
+      credentials: "include",
       body: JSON.stringify({ fileId, isTrashed, trashedAt, userId }),
     });
   } catch (err) {
@@ -189,6 +199,7 @@ export async function emptyVaultTrash(userId: string): Promise<void> {
     await fetch(`/api/vault/files/empty-trash?userId=${encodeURIComponent(userId)}`, {
       method: "DELETE",
       headers,
+      credentials: "include",
     });
   } catch (err) {
     console.error("Error emptying vault trash:", err);

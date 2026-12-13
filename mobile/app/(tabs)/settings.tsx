@@ -1,13 +1,15 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useAuth, useUser } from "@clerk/clerk-expo";
-import { LogOut, RefreshCw, User, ShieldCheck } from "lucide-react-native";
+import { useRouter } from "expo-router";
+import { LogIn, LogOut, RefreshCw, User, ShieldCheck } from "lucide-react-native";
+import { authClient } from "../../src/lib/auth-client";
 import { useSyllabuses } from "../../src/context/SyllabusContext";
 
 export default function SettingsScreen() {
-  const { signOut } = useAuth();
-  const { user } = useUser();
+  const router = useRouter();
+  const { data: sessionData } = authClient.useSession();
+  const user = sessionData?.user;
   const { syllabuses, syncing, refreshSyllabuses } = useSyllabuses();
 
   return (
@@ -21,10 +23,10 @@ export default function SettingsScreen() {
         </View>
         <View className="flex-1">
           <Text className="text-base font-bold text-ink">
-            {user?.fullName || user?.firstName || "Nocus Scholar"}
+            {user?.name || "Guest Scholar (Offline)"}
           </Text>
           <Text className="text-xs text-muted" numberOfLines={1}>
-            {user?.primaryEmailAddress?.emailAddress || "Signed in"}
+            {user?.email || "Sign in to enable live cloud sync"}
           </Text>
         </View>
       </View>
@@ -34,10 +36,12 @@ export default function SettingsScreen() {
         <View className="flex-row items-center justify-between">
           <View className="flex-row items-center gap-2">
             <ShieldCheck size={18} color="#34D399" />
-            <Text className="text-sm font-bold text-ink">Cloud Sync</Text>
+            <Text className="text-sm font-bold text-ink">
+              {user ? "Cloud Sync" : "Local Offline Storage"}
+            </Text>
           </View>
           <Text className="text-xs font-semibold text-muted">
-            {syllabuses.length} {syllabuses.length === 1 ? "course" : "courses"} synced
+            {syllabuses.length} {syllabuses.length === 1 ? "course" : "courses"}
           </Text>
         </View>
 
@@ -48,19 +52,29 @@ export default function SettingsScreen() {
         >
           <RefreshCw size={15} color="#818CF8" />
           <Text className="text-xs font-bold text-body-strong">
-            {syncing ? "Syncing with Cloud..." : "Sync Now"}
+            {syncing ? "Syncing..." : user ? "Sync Now" : "Reload Local Data"}
           </Text>
         </Pressable>
       </View>
 
-      {/* Sign Out */}
-      <Pressable
-        onPress={() => signOut()}
-        className="bg-status-overdue/15 border border-status-overdue/30 rounded-2xl py-3.5 flex-row items-center justify-center gap-2"
-      >
-        <LogOut size={16} color="#F87171" />
-        <Text className="text-status-overdue font-bold text-sm">Sign Out</Text>
-      </Pressable>
+      {/* Sign In or Sign Out */}
+      {user ? (
+        <Pressable
+          onPress={() => authClient.signOut({})}
+          className="bg-status-overdue/15 border border-status-overdue/30 rounded-2xl py-3.5 flex-row items-center justify-center gap-2"
+        >
+          <LogOut size={16} color="#F87171" />
+          <Text className="text-status-overdue font-bold text-sm">Sign Out</Text>
+        </Pressable>
+      ) : (
+        <Pressable
+          onPress={() => router.push("/(auth)/sign-in")}
+          className="bg-primary rounded-2xl py-3.5 flex-row items-center justify-center gap-2"
+        >
+          <LogIn size={16} color="#FFFFFF" />
+          <Text className="text-white font-bold text-sm">Sign In / Sync Account</Text>
+        </Pressable>
+      )}
     </SafeAreaView>
   );
 }

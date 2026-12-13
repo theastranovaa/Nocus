@@ -1,5 +1,5 @@
 // Nocus PWA Service Worker (Production Only)
-const CACHE_NAME = 'nocus-cache-v3';
+const CACHE_NAME = 'nocus-cache-v4';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -17,8 +17,9 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Never intercept non-GET, API calls, or local dev requests
+  // Never intercept non-HTTP(S) (e.g. chrome-extension://), non-GET, API calls, or local dev requests
   if (
+    !event.request.url.startsWith('http') ||
     event.request.method !== 'GET' ||
     event.request.url.includes('/api/') ||
     event.request.url.includes('localhost') ||

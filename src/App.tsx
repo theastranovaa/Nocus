@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { authClient } from "./lib/auth-client";
 import { 
   loadUserSyllabusesFromTurso, 
   syncSyllabusToTurso, 
@@ -68,37 +69,52 @@ import VaultView from "./components/VaultView";
 import UniversalSearch from "./components/UniversalSearch";
 
 export default function App() {
-  const [isSignedIn, setIsSignedIn] = useState<boolean>(() => {
+  const { data: sessionData, isPending: sessionPending } = authClient.useSession() as {
+    data: { user?: any; session?: { token?: string } } | null;
+    isPending: boolean;
+  };
+  const sessionUser = sessionData?.user ?? null;
+  const sessionToken = sessionData?.session?.token ?? null;
+  const [authTimedOut, setAuthTimedOut] = useState(false);
+  const [guestMode, setGuestMode] = useState<boolean>(() => {
     try {
-      return localStorage.getItem("nocus_design_session") === "1";
+      return localStorage.getItem("nocus_guest_mode") === "1";
     } catch {
       return false;
     }
   });
 
   useEffect(() => {
-    setAuthTokenGetter(async () => null);
+    setAuthTokenGetter(async () => sessionToken);
+  }, [sessionToken]);
+
+  useEffect(() => {
+    // Release loading screen after 1.2s max if session check is still connecting
+    const timer = setTimeout(() => {
+      setAuthTimedOut(true);
+    }, 1200);
+    return () => clearTimeout(timer);
   }, []);
 
-  const authLoading = false;
+  const authLoading = sessionPending && !authTimedOut;
 
-  const handleEnterApp = () => {
-    try {
-      localStorage.setItem("nocus_design_session", "1");
-    } catch {}
-    setIsSignedIn(true);
-  };
-
-  const user = isSignedIn
+  const user = sessionUser
     ? {
-        id: "local-designer",
-        email: "anurag@nocus.app",
-        displayName: "Anurag Sharma",
-        fullName: "Anurag Sharma",
-        createdAt: "Design Mode",
+        ...sessionUser,
+        id: sessionUser.id,
+        email: sessionUser.email || "",
+        displayName: sessionUser.name || sessionUser.email?.split("@")[0] || "Scholar",
+        fullName: sessionUser.name || "Scholar",
+        createdAt: sessionUser.createdAt
+          ? new Date(sessionUser.createdAt).toLocaleDateString("en-US", {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            })
+          : "Active Semester",
         user_metadata: {
-          full_name: "Anurag Sharma",
-          avatar_url: "",
+          full_name: sessionUser.name || "Scholar",
+          avatar_url: sessionUser.image || "",
         },
       }
     : null;
@@ -1108,10 +1124,12 @@ export default function App() {
 
   // Monitor Authentication state and load syllabuses for logged-in user
   useEffect(() => {
+    if (sessionPending) return;
+
     if (user?.id) {
       loadSyllabusesFromDatabase(user.id);
     }
-  }, [user?.id]);
+  }, [sessionPending, user?.id]);
 
   // Keep phone and laptop seamlessly synchronized in real-time
   useEffect(() => {
@@ -1688,8 +1706,9 @@ export default function App() {
   // Logout
   const handleLogout = async () => {
     try {
-      localStorage.removeItem("nocus_design_session");
-      setIsSignedIn(false);
+      await authClient.signOut({});
+      localStorage.removeItem("nocus_guest_mode");
+      setGuestMode(false);
       setSyllabuses([]);
       setCurrentSyllabus(null);
       localStorage.removeItem("activeSyllabusId");
@@ -2473,8 +2492,17 @@ export default function App() {
     );
   }
 
-  if (!user) {
-    return <LandingPage onEnterApp={handleEnterApp} />;
+  if (!user && !guestMode) {
+    return (
+      <LandingPage
+        onEnterGuest={() => {
+          try {
+            localStorage.setItem("nocus_guest_mode", "1");
+          } catch {}
+          setGuestMode(true);
+        }}
+      />
+    );
   }
 
   return (
@@ -2934,7 +2962,7 @@ export default function App() {
             </div>
 
             {/* User Profile Pill */}
-            {user && (
+            {user ? (
               <button
                 type="button"
                 onClick={() => setActiveSidebarTab("settings")}
@@ -2955,6 +2983,20 @@ export default function App() {
                 <span className="hidden sm:inline text-xs font-bold text-white">
                   {user.user_metadata?.full_name || "Scholar"}
                 </span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    localStorage.removeItem("nocus_guest_mode");
+                  } catch {}
+                  setGuestMode(false);
+                }}
+                className="flex items-center gap-1.5 h-8 px-3.5 rounded-full bg-gradient-to-r from-[#F3D59B] to-[#D4A857] text-[#0A0A0C] hover:brightness-105 font-bold text-xs cursor-pointer transition-all"
+              >
+                <LogIn className="w-3.5 h-3.5" style={{ color: "#0A0A0C" }} />
+                <span>Sign In</span>
               </button>
             )}
           </div>

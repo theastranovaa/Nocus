@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "motion/react";
+import BetterAuthForm from "./BetterAuthForm";
 
 interface AuthViewProps {
   onShowLanding?: () => void;
@@ -7,7 +8,9 @@ interface AuthViewProps {
   primaryColor?: string;
 }
 
-export default function AuthView({ onShowLanding, onEnterApp }: AuthViewProps) {
+export default function AuthView({ onShowLanding }: AuthViewProps) {
+  const [mode, setMode] = useState<"sign-in" | "sign-up">("sign-in");
+
   return (
     <div className="min-h-screen bg-transparent text-white flex flex-col justify-center items-center p-4 sm:p-6 md:p-8 overflow-hidden relative font-sans">
       <div className="w-full max-w-md relative z-10 flex flex-col items-center">
@@ -35,24 +38,40 @@ export default function AuthView({ onShowLanding, onEnterApp }: AuthViewProps) {
           </div>
         </div>
 
+        {/* Mode Switcher Tabs */}
+        <div className="flex items-center p-1 bg-white/[0.05] border border-white/[0.12] rounded-full mb-5 w-full max-w-xs">
+          <button
+            type="button"
+            onClick={() => setMode("sign-in")}
+            className={`flex-1 py-2 text-xs font-bold rounded-full transition-all cursor-pointer select-none text-center ${
+              mode === "sign-in"
+                ? "bg-gradient-to-r from-[#F3D59B] to-[#D4A857] text-[#0A0A0C]"
+                : "text-white/[0.6] hover:text-white"
+            }`}
+          >
+            Sign In
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode("sign-up")}
+            className={`flex-1 py-2 text-xs font-bold rounded-full transition-all cursor-pointer select-none text-center ${
+              mode === "sign-up"
+                ? "bg-gradient-to-r from-[#F3D59B] to-[#D4A857] text-[#0A0A0C]"
+                : "text-white/[0.6] hover:text-white"
+            }`}
+          >
+            Create Account
+          </button>
+        </div>
+
+        {/* Better Auth Sign In / Sign Up Card */}
         <motion.div
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.2, duration: 0.5 }}
-          className="w-full liquid-glass rounded-3xl p-6 text-center space-y-4"
+          className="w-full liquid-glass rounded-3xl p-6"
         >
-          <p className="text-xs text-white/[0.58]">
-            Authentication (Better Auth) will be integrated soon.
-          </p>
-          {onEnterApp && (
-            <button
-              type="button"
-              onClick={onEnterApp}
-              className="w-full py-3 bg-gradient-to-r from-[#F3D59B] to-[#E5C17B] text-[#0A0A0C] hover:brightness-105 text-xs font-bold rounded-full cursor-pointer transition-all shadow-[0_8px_24px_rgba(229,193,123,0.25)]"
-            >
-              Continue to Workspace
-            </button>
-          )}
+          <BetterAuthForm mode={mode} />
         </motion.div>
 
         {onShowLanding && (
