@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;850;900&family=Lora:ital,wght@0,400..600;1,400..600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&family=JetBrains+Mono:wght@400;500;600&display=swap');
 @import "tailwindcss";
 @source "../index.html";
 @source "./**/*.{js,ts,jsx,tsx}";
@@ -6,69 +6,172 @@
 
 @variant dark (&:where(.dark, .dark *));
 
-/* ==========================================================================
-   Luxury Obsidian & Warm Champagne Gold "Liquid Glass" Design System
-   ========================================================================== */
-:root,
+:root {
+  /* Default Theme (Indigo Manuscript) - Light Mode */
+  --background: #F6F6FA;
+  --surface: #FFFFFF;
+  --card: #EDEDF6;
+  --card-strong: #E1E1F0;
+  --primary: #4B3FA0;
+  --primary-hover: #372F7D;
+  --primary-soft: #E4E1F5;
+  --ink: #15151F;
+  --body: #3A3A47;
+  --body-strong: #232330;
+  --muted: #71718A;
+  --muted-soft: #9A9AB0;
+  --hairline: #E1E1EC;
+  --hairline-soft: #EAEAF3;
+  --on-primary: #FFFFFF;
+  --on-dark: #F2F1F8;
+  --on-dark-soft: #9A96B5;
+  
+  --bg: var(--background);
+  --border: var(--hairline);
+  --text: var(--ink);
+  --text-muted: var(--muted);
+  --accent: var(--primary);
+  --accent-soft: rgba(75, 63, 160, 0.08);
+  --accent-hover: rgba(75, 63, 160, 0.15);
+  --accent-glow: rgba(75, 63, 160, 0.25);
+
+  --status-overdue: #C0392B;
+  --status-overdue-bg: #F6DEDA;
+  --status-due-soon: #C08A2E;
+  --status-due-soon-bg: #F4E6C9;
+  --status-upcoming: #3D6EA6;
+  --status-upcoming-bg: #DCE6F2;
+  --status-complete: #2E8B6E;
+  --status-complete-bg: #DCEFE6;
+}
+
+/* Default Theme - Dark Mode (Midnight Indigo) */
 .dark,
-html.dark,
-html[data-theme="terracotta"],
-html[data-theme="terracotta"].dark,
-html[data-theme="terracotta"]:not(.dark) {
-  --background: transparent;
-  --surface: rgba(16, 16, 20, 0.65);
-  --card: rgba(16, 16, 20, 0.65);
-  --card-strong: rgba(24, 24, 29, 0.78);
-  --primary: #E5C17B;
-  --primary-hover: #F3D59B;
-  --primary-soft: rgba(229, 193, 123, 0.16);
+html.dark {
+  --background: #080714;
+  --surface: #0E0C22;
+  --card: #13112A;
+  --card-strong: #1F1B3E;
+  --primary: #4F46E5;
+  --primary-hover: #4338CA;
+  --primary-soft: #1B1748;
   --ink: #FFFFFF;
-  --body: rgba(255, 255, 255, 0.84);
+  --body: #9693B8;
+  --body-strong: #E5E2F5;
+  --muted: #A3A1C9;
+  --muted-soft: #8481A8;
+  --hairline: #1C1938;
+  --hairline-soft: #131129;
+  --on-primary: #FFFFFF;
+  --on-dark: #F2F1F8;
+  --on-dark-soft: #9693B8;
+
+  --bg: var(--background);
+  --border: var(--hairline);
+  --text: var(--ink);
+  --text-muted: var(--muted);
+  --accent: var(--primary);
+  --accent-soft: rgba(79, 70, 229, 0.12);
+  --accent-hover: rgba(79, 70, 229, 0.20);
+  --accent-glow: rgba(79, 70, 229, 0.30);
+
+  --status-overdue: #F87171;
+  --status-overdue-bg: #2D1418;
+  --status-due-soon: #FBBF24;
+  --status-due-soon-bg: #2B1E0A;
+  --status-upcoming: #60A5FA;
+  --status-upcoming-bg: #111B31;
+  --status-complete: #34D399;
+  --status-complete-bg: #0D281E;
+}
+
+/* Terracotta Noir Custom Aesthetic (60/30/10 Rule) - Dark Mode */
+html[data-theme="terracotta"],
+html[data-theme="terracotta"].dark {
+  --background: #101010;
+  --surface: #181818;
+  --card: #181818;
+  --card-strong: #202020;
+  --primary: #D5360C;
+  --primary-hover: #B82E0A;
+  --primary-soft: rgba(213, 54, 12, 0.15);
+  --ink: #E6D5BD;
+  --body: #E6D5BD;
   --body-strong: #FFFFFF;
-  --muted: rgba(255, 255, 255, 0.58);
-  --muted-soft: rgba(255, 255, 255, 0.42);
-  --hairline: rgba(255, 255, 255, 0.14);
-  --hairline-soft: rgba(255, 255, 255, 0.08);
-  --on-primary: #0A0A0C;
-  --on-dark: #FFFFFF;
-  --on-dark-soft: rgba(255, 255, 255, 0.58);
+  --muted: rgba(230, 213, 189, 0.65);
+  --muted-soft: rgba(230, 213, 189, 0.45);
+  --hairline: rgba(230, 213, 189, 0.10);
+  --hairline-soft: rgba(230, 213, 189, 0.06);
+  --on-primary: #FFFFFF;
+  --on-dark: #E6D5BD;
+  --on-dark-soft: rgba(230, 213, 189, 0.65);
 
-  --bg: transparent;
-  --border: rgba(255, 255, 255, 0.14);
-  --text: #FFFFFF;
-  --text-muted: rgba(255, 255, 255, 0.58);
-  --accent: #E5C17B;
-  --accent-soft: rgba(229, 193, 123, 0.16);
-  --accent-hover: rgba(229, 193, 123, 0.24);
-  --accent-glow: rgba(229, 193, 123, 0.35);
+  --bg: var(--background);
+  --border: var(--hairline);
+  --text: var(--ink);
+  --text-muted: var(--muted);
+  --accent: #D5360C;
+  --accent-soft: rgba(213, 54, 12, 0.08);
+  --accent-hover: rgba(213, 54, 12, 0.15);
+  --accent-glow: rgba(213, 54, 12, 0.25);
 
-  --status-overdue: #F3D59B;
-  --status-overdue-bg: rgba(217, 119, 6, 0.16);
-  --status-due-soon: #E5C17B;
-  --status-due-soon-bg: rgba(229, 193, 123, 0.14);
-  --status-upcoming: rgba(255, 255, 255, 0.85);
-  --status-upcoming-bg: rgba(255, 255, 255, 0.08);
-  --status-complete: #E5C17B;
-  --status-complete-bg: rgba(229, 193, 123, 0.18);
+  --status-overdue: #FF6B6B;
+  --status-overdue-bg: #2B1111;
+  --status-due-soon: #FBBF24;
+  --status-due-soon-bg: #2B1E0A;
+  --status-upcoming: #60A5FA;
+  --status-upcoming-bg: #111B31;
+  --status-complete: #34D399;
+  --status-complete-bg: #0D281E;
+}
+
+/* Terracotta Noir Custom Aesthetic - Light Mode */
+html[data-theme="terracotta"]:not(.dark) {
+  --background: #E6D5BD;
+  --surface: #F1E7D6;
+  --card: #EDE1CD;
+  --card-strong: #E2D3BC;
+  --primary: #D5360C;
+  --primary-hover: #B82E0A;
+  --primary-soft: rgba(213, 54, 12, 0.15);
+  --ink: #101010;
+  --body: #202020;
+  --body-strong: #000000;
+  --muted: rgba(16, 16, 16, 0.65);
+  --muted-soft: rgba(16, 16, 16, 0.45);
+  --hairline: rgba(16, 16, 16, 0.12);
+  --hairline-soft: rgba(16, 16, 16, 0.06);
+  --on-primary: #FFFFFF;
+  --on-dark: #101010;
+  --on-dark-soft: rgba(16, 16, 16, 0.65);
+
+  --bg: var(--background);
+  --border: var(--hairline);
+  --text: var(--ink);
+  --text-muted: var(--muted);
+  --accent: #D5360C;
+  --accent-soft: rgba(213, 54, 12, 0.08);
+  --accent-hover: rgba(213, 54, 12, 0.15);
+  --accent-glow: rgba(213, 54, 12, 0.25);
 }
 
 @theme {
-  --font-sans: "Inter", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-  --font-serif: "Inter", "Segoe UI", sans-serif;
-  --font-display: "Inter", "Segoe UI", sans-serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Analog Serif", "Tiempos Headline", "Newsreader", "Lora", "Georgia", serif;
+  --font-display: "Analog Serif", "Tiempos Headline", "Newsreader", "Lora", "Georgia", serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-
-  --shadow-signature: 0px 20px 40px rgba(0, 0, 0, 0.6);
-
+  
+  --shadow-signature: 0px 8px 24px rgba(21, 21, 31, 0.12);
+  
   --color-bg-app: var(--background);
   --color-surface-app: var(--surface);
   --color-card-app: var(--card);
   --color-card-strong-app: var(--card-strong);
-
+  
   --color-primary-app: var(--primary);
   --color-primary-active-app: var(--primary-hover);
   --color-primary-soft-app: var(--primary-soft);
-
+  
   --color-ink-app: var(--ink);
   --color-body-app: var(--body);
   --color-body-strong-app: var(--body-strong);
@@ -76,7 +179,7 @@ html[data-theme="terracotta"]:not(.dark) {
   --color-muted-soft-app: var(--muted-soft);
   --color-hairline-app: var(--hairline);
   --color-hairline-soft-app: var(--hairline-soft);
-
+  
   --color-status-overdue-app: var(--status-overdue);
   --color-status-overdue-bg-app: var(--status-overdue-bg);
   --color-status-due-soon-app: var(--status-due-soon);
@@ -89,68 +192,42 @@ html[data-theme="terracotta"]:not(.dark) {
 
 html {
   scroll-behavior: smooth;
-  color-scheme: dark;
 }
 
-/* Deep Obsidian (#0A0A0C) & Smoked Charcoal (#121215) Base Canvas */
 body {
   font-family: var(--font-sans);
-  background-color: #0A0A0C;
-  background-image:
-    radial-gradient(ellipse 65% 50% at 15% 15%, rgba(229, 193, 123, 0.16) 0%, transparent 62%),
-    radial-gradient(ellipse 55% 45% at 85% 22%, rgba(217, 119, 6, 0.12) 0%, transparent 58%),
-    radial-gradient(ellipse 60% 52% at 72% 85%, rgba(229, 193, 123, 0.12) 0%, transparent 64%),
-    linear-gradient(135deg, #0A0A0C 0%, #121215 45%, #0A0A0C 75%, #121215 100%);
-  background-attachment: fixed;
-  background-size: cover;
-  color: #FFFFFF;
+  background-color: var(--background);
+  color: var(--body);
   position: relative;
   min-height: 100vh;
   letter-spacing: 0.01em;
   overflow-x: hidden;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-/* Slow-Moving Warm Champagne Gold & Burnt Amber Ambient Light Orbs */
+html[data-theme="terracotta"] body {
+  background-image: radial-gradient(circle at 50% 0%, rgba(213, 54, 12, 0.25), transparent 60%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+html[data-theme="terracotta"]:not(.dark) body {
+  background-image: radial-gradient(circle at 50% 0%, rgba(213, 54, 12, 0.10), transparent 60%);
+}
+
+/* Subtle Static Noise Overlay (Optimized for 120fps scrolling) */
 body::before {
   content: "";
   position: fixed;
-  inset: -18%;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
   z-index: 0;
   pointer-events: none;
-  background:
-    radial-gradient(circle at 24% 26%, rgba(229, 193, 123, 0.16) 0%, transparent 42%),
-    radial-gradient(circle at 78% 68%, rgba(217, 119, 6, 0.12) 0%, transparent 45%),
-    radial-gradient(circle at 52% 88%, rgba(229, 193, 123, 0.10) 0%, transparent 40%);
-  filter: blur(48px);
-  animation: liquidDrift 20s ease-in-out infinite alternate;
+  opacity: 0.012;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
   transform: translateZ(0);
-}
-
-/* Subtle Tactile Micro-Grain Overlay (opacity: 0.025) */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0.025;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-  transform: translateZ(0);
-}
-
-@keyframes liquidDrift {
-  0% {
-    transform: translate3d(-2.5%, -1.5%, 0) scale(1);
-  }
-  100% {
-    transform: translate3d(2.5%, 2%, 0) scale(1.05);
-  }
-}
-
-#root {
-  position: relative;
-  z-index: 1;
-  min-height: 100vh;
 }
 
 /* Custom Scrollbars */
@@ -162,150 +239,31 @@ body::after {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(229, 193, 123, 0.22);
+  background: rgba(122, 116, 104, 0.2);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(229, 193, 123, 0.42);
+  background: rgba(122, 116, 104, 0.4);
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(247, 243, 232, 0.1);
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(247, 243, 232, 0.2);
 }
 
-/* ==========================================================================
-   Monochrome White & Warm Champagne Gold Icon System
-   ========================================================================== */
-svg.lucide {
-  color: #FFFFFF;
-  transition:
-    color 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-button:hover svg.lucide,
-a:hover svg.lucide,
-svg.lucide:hover {
-  color: #E5C17B;
-  transform: scale(1.06);
-  filter: drop-shadow(0 0 10px rgba(229, 193, 123, 0.45));
-}
-
-/* Compact 32x32 Solid White / Champagne Circular Action Badges */
-.rave-circle-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: linear-gradient(145deg, #F3D59B 0%, #E5C17B 100%) !important;
-  color: #0A0A0C !important;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 14px rgba(229, 193, 123, 0.28);
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.rave-circle-btn:hover {
-  transform: scale(1.06);
-  box-shadow: 0 6px 20px rgba(229, 193, 123, 0.45);
-}
-
-.rave-circle-btn svg.lucide,
-.rave-circle-btn svg,
-.bg-white svg.lucide {
-  color: #0A0A0C !important;
-  filter: none !important;
-}
-
-/* Monochrome White Logo with Subtle Gold Hover Glow */
-img[src*="nocus-logo"] {
-  filter: brightness(0) invert(1);
-  transition: filter 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-}
-img[src*="nocus-logo"]:hover {
-  filter: brightness(0) invert(1) drop-shadow(0 0 8px rgba(229, 193, 123, 0.4));
-}
-
-/* ==========================================================================
-   Pill-Shaped Inputs & True "Liquid Glass" Material
-   ========================================================================== */
-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]),
-.premium-input {
-  border-radius: 9999px !important;
-  background-color: rgba(255, 255, 255, 0.09) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  color: #FFFFFF !important;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
-
-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"])::placeholder,
-textarea::placeholder,
-.premium-input::placeholder {
-  color: rgba(255, 255, 255, 0.68) !important;
-}
-
-input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):focus,
-textarea:focus,
-.premium-input:focus {
-  background-color: rgba(255, 255, 255, 0.13) !important;
-  border-color: rgba(229, 193, 123, 0.55) !important;
-  box-shadow: 0 0 0 3px rgba(229, 193, 123, 0.16) !important;
-  outline: none !important;
-}
-
-textarea {
-  border-radius: 20px !important;
-  background-color: rgba(255, 255, 255, 0.09) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  color: #FFFFFF !important;
-}
-
-select {
-  border-radius: 9999px !important;
-  background-color: rgba(255, 255, 255, 0.09) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  color: #FFFFFF !important;
-}
-
-select option {
-  background-color: #121215;
-  color: #FFFFFF;
-}
-
-/* True Sculpted Dark Liquid Glass */
-.glass-panel,
-.liquid-glass {
-  background-color: rgba(16, 16, 20, 0.65) !important;
-  backdrop-filter: blur(32px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(32px) saturate(140%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  border-top-color: rgba(243, 213, 155, 0.28) !important;
-  border-left-color: rgba(255, 255, 255, 0.20) !important;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6) !important;
-  border-radius: 20px;
-  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.glass-panel:hover,
-.liquid-glass:hover {
-  background-color: rgba(20, 20, 25, 0.74) !important;
-  border-top-color: rgba(243, 213, 155, 0.42) !important;
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.68), 0 0 24px rgba(229, 193, 123, 0.08) !important;
-}
-
-.liquid-dock {
-  background-color: rgba(16, 16, 20, 0.72) !important;
-  backdrop-filter: blur(32px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(32px) saturate(140%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  border-top-color: rgba(243, 213, 155, 0.32) !important;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.65) !important;
+/* Premium Component Layouts & Transitions */
+.glass-panel {
+  background-color: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 16px;
+  transition: all 250ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .premium-btn {
-  border-radius: 9999px;
+  border-radius: 9999px; /* Pill button styling for action elements */
   font-weight: 600;
-  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: all 150ms cubic-bezier(0.4, 0, 0.2, 1);
   cursor: pointer;
 }
 .premium-btn:active {
@@ -313,206 +271,44 @@ select option {
 }
 
 .premium-btn-primary {
-  background: linear-gradient(135deg, #F3D59B 0%, #E5C17B 100%);
-  color: #0A0A0C;
+  background-color: var(--primary);
+  color: var(--on-primary);
 }
 .premium-btn-primary:hover {
-  filter: brightness(1.06);
-  box-shadow: 0 8px 24px rgba(229, 193, 123, 0.3);
+  background-color: var(--primary-hover);
 }
 
 .premium-btn-secondary {
-  background-color: rgba(255, 255, 255, 0.08);
-  color: #FFFFFF;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-color: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--hairline);
 }
 .premium-btn-secondary:hover {
-  background-color: rgba(229, 193, 123, 0.14);
-  border-color: rgba(229, 193, 123, 0.32);
+  background-color: var(--card);
 }
 
+.premium-input {
+  border-radius: 8px;
+  background-color: var(--surface);
+  border: 1px solid var(--hairline);
+  color: var(--body-strong);
+  transition: all 200ms ease-in-out;
+  padding: 0.6rem 0.85rem;
+}
+.premium-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+  outline: none;
+}
+
+/* Navigation items active styling */
 .nav-item-active {
-  color: #E5C17B;
-  background-color: rgba(229, 193, 123, 0.14);
-  border: 1px solid rgba(229, 193, 123, 0.28);
+  color: var(--ink);
+  background-color: var(--card);
   font-weight: 600;
 }
 
-/* ==========================================================================
-   Global Inner-View Obsidian & Champagne Gold Normalization (Zero Blue/Neon)
-   ========================================================================== */
-@layer utilities {
-  .bg-slate-50,
-  .bg-slate-50\/50,
-  .bg-slate-50\/30,
-  .bg-slate-100,
-  .dark\:bg-slate-900,
-  .dark\:bg-slate-900\/50,
-  .dark\:bg-slate-900\/20,
-  .dark\:bg-slate-900\/10,
-  .dark\:bg-slate-800,
-  .dark\:bg-slate-800\/50,
-  .dark\:bg-\[\#070913\],
-  .dark\:bg-\[\#0A0C1B\],
-  .dark\:bg-\[\#0E0C22\],
-  .dark\:bg-\[\#111625\],
-  .dark\:bg-\[\#13112A\],
-  .bg-\[\#070913\],
-  .bg-\[\#0E0C22\],
-  .bg-\[\#05060D\] {
-    background-color: rgba(16, 16, 20, 0.65) !important;
-    backdrop-filter: blur(32px) saturate(140%) !important;
-    -webkit-backdrop-filter: blur(32px) saturate(140%) !important;
-  }
-
-  .hover\:bg-slate-50:hover,
-  .hover\:bg-slate-100:hover,
-  .dark\:hover\:bg-slate-800:hover,
-  .dark\:hover\:bg-slate-800\/50:hover {
-    background-color: rgba(229, 193, 123, 0.08) !important;
-  }
-
-  .border-slate-100,
-  .border-slate-150,
-  .border-slate-200,
-  .border-slate-300,
-  .dark\:border-slate-700,
-  .dark\:border-slate-800,
-  .dark\:border-slate-800\/60,
-  .border-indigo-500\/20,
-  .border-indigo-500\/30 {
-    border-color: rgba(255, 255, 255, 0.14) !important;
-  }
-
-  .text-slate-900,
-  .text-slate-800,
-  .text-slate-700,
-  .dark\:text-slate-100,
-  .dark\:text-slate-200,
-  .dark\:text-white {
-    color: #FFFFFF !important;
-  }
-
-  .text-slate-600,
-  .text-slate-500,
-  .text-slate-400,
-  .dark\:text-slate-400,
-  .dark\:text-slate-500 {
-    color: rgba(255, 255, 255, 0.58) !important;
-  }
-
-  /* Strip ALL remaining blue/cyan/emerald/green/indigo/violet/neon accents -> Warm Champagne Gold */
-  .text-indigo-400,
-  .text-indigo-500,
-  .text-indigo-600,
-  .text-violet-400,
-  .text-violet-500,
-  .text-violet-600,
-  .text-blue-400,
-  .text-blue-500,
-  .text-blue-600,
-  .text-cyan-400,
-  .text-cyan-500,
-  .text-teal-400,
-  .text-teal-500,
-  .text-sky-400,
-  .text-sky-500,
-  .text-emerald-400,
-  .text-emerald-500,
-  .text-emerald-600,
-  .text-emerald-700,
-  .dark\:text-emerald-300,
-  .dark\:text-emerald-400,
-  .text-green-600,
-  .text-green-700,
-  .dark\:text-green-400,
-  .text-amber-400,
-  .text-rose-400 {
-    color: #E5C17B !important;
-  }
-
-  .bg-indigo-500,
-  .bg-indigo-600,
-  .bg-violet-500,
-  .bg-violet-600,
-  .bg-blue-500,
-  .bg-blue-600,
-  .bg-cyan-500,
-  .bg-teal-500,
-  .bg-emerald-500,
-  .bg-emerald-600,
-  .dark\:bg-emerald-400,
-  .dark\:bg-emerald-500,
-  .from-emerald-500,
-  .from-cyan-500,
-  .from-indigo-500,
-  .from-indigo-600,
-  .from-violet-500,
-  .from-violet-600 {
-    background: linear-gradient(90deg, #D4A857 0%, #F3D59B 100%) !important;
-    color: #0A0A0C !important;
-    box-shadow: 0 0 12px rgba(229, 193, 123, 0.3);
-  }
-
-  .bg-emerald-50,
-  .bg-emerald-100,
-  .bg-emerald-500\/10,
-  .bg-emerald-500\/15,
-  .dark\:bg-emerald-950\/25,
-  .dark\:bg-emerald-950\/40,
-  .dark\:bg-emerald-900\/40,
-  .dark\:bg-emerald-900\/50,
-  .bg-green-500\/10,
-  .bg-cyan-500\/10,
-  .bg-teal-500\/10,
-  .bg-sky-500\/10 {
-    background-color: rgba(229, 193, 123, 0.14) !important;
-    border-color: rgba(229, 193, 123, 0.35) !important;
-    color: #E5C17B !important;
-  }
-
-  .border-emerald-100,
-  .border-emerald-200\/50,
-  .dark\:border-emerald-800\/40,
-  .dark\:border-emerald-800\/80,
-  .border-cyan-500\/20,
-  .border-sky-500\/20,
-  .border-violet-500\/15,
-  .border-violet-500\/30 {
-    border-color: rgba(229, 193, 123, 0.35) !important;
-  }
-}
-
-/* High-Density Solid-Obsidian Frosted Glass for ALL Floating Overlays (Zero Bleed-Through) */
-.glass-popover-solid,
-.liquid-overlay,
-[role="dialog"],
-[role="menu"],
-[role="listbox"],
-.rave-popover,
-.absolute.z-50[class*="rounded-"],
-.absolute.z-40[class*="rounded-"],
-.absolute.shadow-xl[class*="rounded-"],
-.absolute.shadow-2xl[class*="rounded-"],
-.fixed.shadow-2xl[class*="rounded-2xl"],
-.fixed.shadow-2xl[class*="rounded-3xl"],
-div[class*="bg-surface-app"][class*="shadow-2xl"] {
-  background-color: #0D0D10 !important;
-  background: rgba(13, 13, 16, 0.99) !important;
-  backdrop-filter: blur(40px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(40px) saturate(160%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  border-top-color: rgba(229, 193, 123, 0.3) !important;
-  box-shadow: 0 24px 54px rgba(0, 0, 0, 0.95) !important;
-  z-index: 9999 !important;
-}
-
-.liquid-overlay-item:hover,
-.liquid-overlay-item-active {
-  background-color: rgba(229, 193, 123, 0.14) !important;
-  color: #FFFFFF !important;
-}
-
+/* Instant theme switch utility: disables transitions globally */
 .disable-transitions,
 .disable-transitions * {
   -webkit-transition: none !important;
@@ -522,6 +318,7 @@ div[class*="bg-surface-app"][class*="shadow-2xl"] {
   transition: none !important;
 }
 
+/* Custom continuous marquee scrolling animation */
 @keyframes marquee {
   0% {
     transform: translate3d(0, 0, 0);
@@ -529,19 +326,6 @@ div[class*="bg-surface-app"][class*="shadow-2xl"] {
   100% {
     transform: translate3d(-50%, 0, 0);
   }
-}
-
-@keyframes goldLoadingBar {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(220%);
-  }
-}
-
-.animate-gold-loading {
-  animation: goldLoadingBar 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 .animate-marquee {
@@ -554,14 +338,16 @@ div[class*="bg-surface-app"][class*="shadow-2xl"] {
   animation-play-state: paused;
 }
 
+/* Recharts Bar Hover Effect - Optimized for high performance, eliminating scrolling lag */
 .recharts-bar-rectangle path {
-  transition: opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.15s ease-in-out;
 }
 .recharts-bar-rectangle:hover path {
   opacity: 0.85;
   cursor: pointer;
 }
 
+/* Remove default focus outline/border from Recharts wrappers and SVG elements */
 .recharts-wrapper,
 .recharts-wrapper *,
 .recharts-surface,
@@ -572,6 +358,7 @@ div[class*="bg-surface-app"][class*="shadow-2xl"] {
   box-shadow: none !important;
 }
 
+/* GPU acceleration for lag-free scrolling over rich chart visuals */
 .chart-container-gpu {
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
@@ -582,3 +369,27 @@ div[class*="bg-surface-app"][class*="shadow-2xl"] {
   backface-visibility: hidden;
   will-change: transform;
 }
+
+
+/* Smooth theme transition */
+html, body {
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+/* Hide Clerk branding, logo watermarks, and "Secured by Clerk" badge */
+.cl-footer,
+.cl-footerAction,
+.cl-footerPages,
+.cl-footerPagesLink,
+.cl-internal-b3fm6y,
+.cl-logoBox,
+.cl-logoImage,
+.cl-watermark,
+[data-localization-key*="footer"],
+[data-localization-key*="securedBy"],
+a[href*="clerk.com"],
+svg[aria-label*="Clerk"] {
+  display: none !important;
+}
+
+
