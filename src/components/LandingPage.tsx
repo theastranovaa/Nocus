@@ -266,16 +266,35 @@ export default function LandingPage({ onEnterGuest }: LandingPageProps) {
                 return (
                   <StaggerItem key={idx}>
                     <motion.div
-                      whileHover={{ y: MOTION_CONFIG.hoverLiftY }}
+                      whileHover={{ y: -3 }}
                       whileTap={{ scale: MOTION_CONFIG.tapScale }}
                       transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                      className="p-6 liquid-glass rounded-2xl space-y-3 group cursor-default h-full"
+                      className="relative overflow-hidden p-6 rounded-[18px] space-y-3 group cursor-default h-full border border-white/[0.11] border-t-[rgba(229,193,123,0.28)] hover:border-[rgba(229,193,123,0.42)] transition-all duration-250"
+                      style={{
+                        background: "rgba(18, 18, 22, 0.56)",
+                        backdropFilter: "blur(32px) saturate(150%)",
+                        WebkitBackdropFilter: "blur(32px) saturate(150%)",
+                        boxShadow: "0 20px 44px rgba(0, 0, 0, 0.65)",
+                      }}
                     >
-                      <div className="w-10 h-10 rounded-full bg-[rgba(229,193,123,0.12)] border border-[rgba(229,193,123,0.22)] flex items-center justify-center">
-                        <Icon className="w-5 h-5" />
+                      {/* Top-left radial gold ambient sheen on hover */}
+                      <div
+                        className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                        style={{
+                          background: "radial-gradient(circle at top left, rgba(229, 193, 123, 0.08), transparent 65%)",
+                        }}
+                      />
+                      <div
+                        className="relative z-10 w-10 h-10 rounded-[11px] flex items-center justify-center transition-transform duration-200 group-hover:scale-105"
+                        style={{
+                          background: "rgba(229, 193, 123, 0.1)",
+                          border: "1px solid rgba(229, 193, 123, 0.26)",
+                        }}
+                      >
+                        <Icon className="w-5 h-5" style={{ color: "#E5C17B" }} />
                       </div>
-                      <h3 className="text-base font-bold text-white">{f.title}</h3>
-                      <p className="text-xs text-white/[0.58] leading-relaxed font-normal">
+                      <h3 className="relative z-10 text-base font-bold text-white">{f.title}</h3>
+                      <p className="relative z-10 text-xs text-white/60 leading-relaxed font-normal">
                         {f.desc}
                       </p>
                     </motion.div>
