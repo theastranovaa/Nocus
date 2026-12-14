@@ -7,6 +7,9 @@ const baseURL = (process.env.EXPO_PUBLIC_API_BASE_URL || "http://localhost:3000"
 
 export const authClient = createAuthClient({
   baseURL,
+  fetchOptions: {
+    credentials: "include",
+  },
   plugins:
     Platform.OS !== "web"
       ? [

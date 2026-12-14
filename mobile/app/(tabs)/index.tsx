@@ -8,6 +8,7 @@ import {
   Modal,
   TextInput,
   ActivityIndicator,
+  Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
@@ -37,6 +38,7 @@ import {
   Star,
   FolderArchive,
   Timer,
+  Trash2,
 } from "lucide-react-native";
 import { authClient } from "../../src/lib/auth-client";
 import { useSyllabuses } from "../../src/context/SyllabusContext";
@@ -48,6 +50,7 @@ import {
 import type { Syllabus } from "@shared/types";
 import { ObsidianBackdrop } from "../../src/components/ObsidianBackdrop";
 import { UniversalSearchModal } from "../../src/components/UniversalSearchModal";
+import { MobileTopHeader } from "../../src/components/MobileTopHeader";
 
 const QUOTES = [
   { quote: "Success is the sum of small efforts, repeated day in and day out.", author: "Robert Collier" },
@@ -70,6 +73,8 @@ export default function DashboardScreen() {
     refreshSyllabuses,
     toggleTopic,
     addSyllabus,
+    deleteSyllabus,
+    activities,
   } = useSyllabuses();
 
   const [now, setNow] = useState(() => new Date());
@@ -255,63 +260,13 @@ export default function DashboardScreen() {
     <SafeAreaView className="flex-1 bg-[#0A0A0C]" style={{ flex: 1, backgroundColor: "#0A0A0C" }} edges={["top"]}>
       <ObsidianBackdrop />
 
-      {/* Top Mobile App Header (Obsidian & Champagne Gold Liquid Glass) */}
-      <View className="px-4 py-3 border-b border-white/10 bg-[#0A0A0C]/90 flex-row items-center justify-between">
-        <View className="flex-row items-center gap-2.5">
-          <View className="w-8 h-8 rounded-xl bg-[#E5C17B]/15 border border-[#E5C17B]/40 items-center justify-center">
-            <GraduationCap size={17} color="#E5C17B" />
-          </View>
-          <View>
-            <Text className="text-[8px] font-extrabold uppercase tracking-widest text-[#E5C17B]">
-              beta
-            </Text>
-            <Text className="text-base font-black text-white leading-4">nocus</Text>
-          </View>
-        </View>
-
-        <View className="flex-row items-center gap-2">
-          {syncing && (
-            <View className="flex-row items-center gap-1 px-2.5 py-1 rounded-full bg-[#E5C17B]/15 border border-[#E5C17B]/30">
-              <Cloud size={11} color="#E5C17B" />
-              <Text className="text-[10px] font-bold text-[#E5C17B]">Syncing</Text>
-            </View>
-          )}
-          <Pressable
-            onPress={() => setSearchOpen(true)}
-            className="w-8 h-8 rounded-full bg-[#16161C] border border-white/15 items-center justify-center"
-          >
-            <Search size={15} color="#E5C17B" />
-          </Pressable>
-          <Pressable
-            onPress={() => setAddModalOpen(true)}
-            className="w-8 h-8 rounded-full bg-[#16161C] border border-white/15 items-center justify-center"
-          >
-            <Plus size={16} color="#FFFFFF" />
-          </Pressable>
-          {user ? (
-            <Pressable
-              onPress={() => router.push("/(tabs)/settings")}
-              className="w-8 h-8 rounded-full bg-[#E5C17B] items-center justify-center"
-            >
-              <Text className="text-xs font-extrabold text-[#0A0A0C]">
-                {displayName.charAt(0).toUpperCase()}
-              </Text>
-            </Pressable>
-          ) : (
-            <Pressable
-              onPress={() => router.push("/(auth)/sign-in")}
-              className="flex-row items-center gap-1 px-3 py-1.5 rounded-full bg-[#E5C17B]"
-            >
-              <LogIn size={12} color="#0A0A0C" />
-              <Text className="text-[11px] font-extrabold text-[#0A0A0C]">Sign In</Text>
-            </Pressable>
-          )}
-        </View>
-      </View>
+      {/* Top Mobile App Header with Website Hamburger Sidebar Drawer */}
+      <MobileTopHeader onOpenAddModal={() => setAddModalOpen(true)} />
 
       <ScrollView
         className="flex-1"
-        contentContainerClassName="px-4 pt-4 pb-10 gap-4"
+        showsVerticalScrollIndicator={false}
+        contentContainerClassName="px-4 pt-4 pb-28 gap-4"
         refreshControl={
           <RefreshControl refreshing={syncing && !loading} onRefresh={refreshSyllabuses} tintColor="#E5C17B" />
         }
@@ -430,23 +385,108 @@ export default function DashboardScreen() {
             </View>
           </View>
         ) : (
-          <View className="bg-[#121216]/90 border border-[#E5C17B]/25 rounded-3xl p-6 items-center gap-3">
-            <View className="w-12 h-12 rounded-2xl bg-[#E5C17B]/15 border border-[#E5C17B]/35 items-center justify-center">
-              <Sparkles size={22} color="#E5C17B" />
+          <View className="bg-[#121216]/90 border border-[#E5C17B]/25 rounded-3xl p-5 gap-4">
+            <View className="items-center gap-2 pt-1">
+              <View className="w-11 h-11 rounded-2xl bg-[#E5C17B]/15 border border-[#E5C17B]/35 items-center justify-center">
+                <GraduationCap size={22} color="#E5C17B" />
+              </View>
+              <Text className="text-[10px] font-extrabold uppercase tracking-widest text-[#E5C17B]">
+                AI Syllabus Tracker & Planner
+              </Text>
+              <Text className="text-xl font-black text-white text-center">
+                Import Your Curriculum
+              </Text>
+              <Text className="text-xs text-white/55 text-center leading-5">
+                Drop a syllabus PDF, snap a photo, or paste text — AI builds your interactive study checklist automatically.
+              </Text>
             </View>
-            <Text className="text-base font-black text-white text-center">
-              Upload Your First Syllabus
-            </Text>
-            <Text className="text-xs text-white/60 text-center leading-5">
-              Drop a syllabus PDF, snap a photo, or paste text — AI builds your interactive study checklist automatically.
-            </Text>
-            <Pressable
-              onPress={() => setAddModalOpen(true)}
-              className="mt-1 px-5 py-3 rounded-2xl bg-[#E5C17B] flex-row items-center gap-2"
-            >
-              <Plus size={16} color="#0A0A0C" />
-              <Text className="text-xs font-extrabold text-[#0A0A0C]">Add Course Syllabus</Text>
-            </Pressable>
+
+            {/* Method Selector Pills (matching workers.dev) */}
+            <View className="flex-row bg-[#16161C] border border-white/10 rounded-2xl p-1">
+              {(["pdf", "image", "text"] as const).map((m) => (
+                <Pressable
+                  key={m}
+                  onPress={() => {
+                    setUploadMode(m);
+                    setParseError(null);
+                  }}
+                  className={`flex-1 py-2 rounded-xl items-center ${uploadMode === m ? "bg-[#E5C17B]" : ""}`}
+                >
+                  <Text
+                    className={`text-xs font-extrabold uppercase ${
+                      uploadMode === m ? "text-[#0A0A0C]" : "text-white/55"
+                    }`}
+                  >
+                    {m === "pdf" ? "Upload PDF" : m === "image" ? "Photo" : "Paste Text"}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+
+            {parseError && (
+              <Text className="text-xs text-[#F3D59B] font-medium text-center">{parseError}</Text>
+            )}
+
+            {uploadMode === "pdf" && (
+              <Pressable
+                onPress={handlePickPdf}
+                disabled={parsing}
+                className="bg-[#16161C] border border-dashed border-[#E5C17B]/50 rounded-2xl p-7 items-center gap-2.5"
+              >
+                {parsing ? <ActivityIndicator color="#E5C17B" /> : <FileUp size={28} color="#E5C17B" />}
+                <Text className="text-sm font-bold text-white">
+                  {parsing ? "Extracting Units & Topics..." : "Select Syllabus PDF"}
+                </Text>
+                <Text className="text-xs text-white/55 text-center">
+                  Tap to browse PDF files (AI extracts chapters & topics)
+                </Text>
+              </Pressable>
+            )}
+
+            {uploadMode === "image" && (
+              <Pressable
+                onPress={handlePickImage}
+                disabled={parsing}
+                className="bg-[#16161C] border border-dashed border-[#E5C17B]/50 rounded-2xl p-7 items-center gap-2.5"
+              >
+                {parsing ? <ActivityIndicator color="#E5C17B" /> : <ImageIcon size={28} color="#E5C17B" />}
+                <Text className="text-sm font-bold text-white">
+                  {parsing ? "Scanning Image..." : "Select Syllabus Photo"}
+                </Text>
+                <Text className="text-xs text-white/55 text-center">
+                  Supports printed or handwritten syllabus pages
+                </Text>
+              </Pressable>
+            )}
+
+            {uploadMode === "text" && (
+              <View className="gap-3">
+                <TextInput
+                  value={rawText}
+                  onChangeText={setRawText}
+                  multiline
+                  numberOfLines={5}
+                  textAlignVertical="top"
+                  placeholder="Paste syllabus units & topics here..."
+                  placeholderTextColor="rgba(255,255,255,0.4)"
+                  className="bg-[#16161C] border border-white/15 rounded-2xl p-4 text-white text-sm h-32"
+                />
+                <Pressable
+                  onPress={handleParseSyllabus}
+                  disabled={parsing || !rawText.trim()}
+                  className="bg-[#E5C17B] rounded-2xl py-3.5 items-center justify-center flex-row gap-2"
+                >
+                  {parsing ? (
+                    <ActivityIndicator color="#0A0A0C" />
+                  ) : (
+                    <>
+                      <Sparkles size={16} color="#0A0A0C" />
+                      <Text className="text-[#0A0A0C] font-extrabold text-sm">Extract & Save Course</Text>
+                    </>
+                  )}
+                </Pressable>
+              </View>
+            )}
           </View>
         )}
 
@@ -506,14 +546,14 @@ export default function DashboardScreen() {
             </Pressable>
 
             <Pressable
-              onPress={() => router.push("/notes")}
+              onPress={() => router.push("/(tabs)/notes")}
               className="w-[48%] bg-[#121216]/90 border border-white/15 rounded-2xl p-3.5 flex-row items-center gap-3"
             >
               <View className="w-9 h-9 rounded-xl bg-[#E5C17B]/15 border border-[#E5C17B]/30 items-center justify-center">
                 <StickyNote size={17} color="#E5C17B" />
               </View>
               <View className="flex-1">
-                <Text className="text-xs font-bold text-white">Keep Notes</Text>
+                <Text className="text-xs font-bold text-white">Study Notes</Text>
                 <Text className="text-[10px] text-white/50">Formulas & ideas</Text>
               </View>
             </Pressable>
@@ -545,7 +585,7 @@ export default function DashboardScreen() {
             </Pressable>
 
             <Pressable
-              onPress={() => router.push("/analytics")}
+              onPress={() => router.push("/(tabs)/analytics")}
               className="w-[48%] bg-[#121216]/90 border border-white/15 rounded-2xl p-3.5 flex-row items-center gap-3"
             >
               <View className="w-9 h-9 rounded-xl bg-[#E5C17B]/15 border border-[#E5C17B]/30 items-center justify-center">
@@ -558,7 +598,7 @@ export default function DashboardScreen() {
             </Pressable>
 
             <Pressable
-              onPress={() => router.push("/(tabs)/timer")}
+              onPress={() => router.push("/timer")}
               className="w-[48%] bg-[#121216]/90 border border-white/15 rounded-2xl p-3.5 flex-row items-center gap-3"
             >
               <View className="w-9 h-9 rounded-xl bg-[#E5C17B]/15 border border-[#E5C17B]/30 items-center justify-center">
@@ -571,7 +611,7 @@ export default function DashboardScreen() {
             </Pressable>
 
             <Pressable
-              onPress={() => router.push("/(tabs)/vault")}
+              onPress={() => router.push("/vault")}
               className="w-full bg-[#121216]/90 border border-white/15 rounded-2xl p-3.5 flex-row items-center justify-between"
             >
               <View className="flex-row items-center gap-3">
@@ -579,7 +619,7 @@ export default function DashboardScreen() {
                   <FolderArchive size={17} color="#E5C17B" />
                 </View>
                 <View>
-                  <Text className="text-xs font-bold text-white">Study Vault</Text>
+                  <Text className="text-xs font-bold text-white">PDF Library</Text>
                   <Text className="text-[10px] text-white/50">PDFs, lecture slides & exam papers</Text>
                 </View>
               </View>
@@ -588,7 +628,32 @@ export default function DashboardScreen() {
           </View>
         </View>
 
-        {/* 6. Daily Motivation Quote Card */}
+        {/* 6. Recent Activity Feed (when available) */}
+        {activities.length > 0 && (
+          <View className="bg-[#121216]/90 border border-white/15 rounded-3xl p-4 gap-2.5">
+            <Text className="text-[10px] font-extrabold uppercase tracking-widest text-[#E5C17B]">
+              Recent Activity
+            </Text>
+            {activities.slice(0, 3).map((a) => (
+              <View
+                key={a.id}
+                className="flex-row items-center justify-between bg-[#16161C] border border-white/10 rounded-xl px-3 py-2"
+              >
+                <View className="flex-1 pr-2">
+                  <Text className="text-xs font-bold text-white" numberOfLines={1}>
+                    {a.title}
+                  </Text>
+                  <Text className="text-[10px] text-white/50" numberOfLines={1}>
+                    {a.detail}
+                  </Text>
+                </View>
+                <Text className="text-[10px] text-white/40">{a.time}</Text>
+              </View>
+            ))}
+          </View>
+        )}
+
+        {/* 7. Daily Motivation Quote Card */}
         <View className="bg-[#121216]/90 border border-white/15 rounded-3xl p-4 gap-2">
           <View className="flex-row items-center justify-between">
             <Text className="text-[10px] font-extrabold uppercase tracking-widest text-[#E5C17B]">
@@ -643,7 +708,20 @@ export default function DashboardScreen() {
                     <Text className="text-sm font-bold text-white flex-1 pr-2" numberOfLines={1}>
                       {s.subjectName}
                     </Text>
-                    <Text className="text-xs font-extrabold text-[#E5C17B]">{pct}%</Text>
+                    <View className="flex-row items-center gap-2">
+                      <Text className="text-xs font-extrabold text-[#E5C17B]">{pct}%</Text>
+                      <Pressable
+                        onPress={() =>
+                          Alert.alert("Delete Course", `Remove "${s.subjectName}"?`, [
+                            { text: "Cancel", style: "cancel" },
+                            { text: "Delete", style: "destructive", onPress: () => deleteSyllabus(s.id) },
+                          ])
+                        }
+                        className="p-1.5 rounded-lg bg-white/5"
+                      >
+                        <Trash2 size={13} color="#F87171" />
+                      </Pressable>
+                    </View>
                   </Pressable>
                 );
               })}

@@ -25,6 +25,8 @@ interface SyllabusContextValue {
   updateKeepNote: (noteId: string, patch: Partial<KeepNote>) => Promise<void>;
   deleteKeepNote: (noteId: string) => Promise<void>;
   addSyllabus: (syllabus: Syllabus) => Promise<void>;
+  deleteSyllabus: (syllabusId: string) => Promise<void>;
+  activities: Array<{ id: string; title: string; detail: string; time: string }>;
 }
 
 const SyllabusContext = createContext<SyllabusContextValue | null>(null);
@@ -39,6 +41,14 @@ export function SyllabusProvider({ children }: { children: React.ReactNode }) {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
+  const [activities, setActivities] = useState<
+    Array<{ id: string; title: string; detail: string; time: string }>
+  >([]);
+
+  const pushActivity = useCallback((title: string, detail: string) => {
+    const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    setActivities((prev) => [{ id: `act_${Date.now()}`, title, detail, time }, ...prev].slice(0, 15));
+  }, []);
 
   useEffect(() => {
     setMobileAuthTokenGetter(async () => sessionToken);
@@ -117,9 +127,17 @@ export function SyllabusProvider({ children }: { children: React.ReactNode }) {
               },
         ),
       };
+      const unitObj = activeSyllabus.units.find((u) => u.id === unitId);
+      const topicObj = unitObj?.topics.find((t) => t.id === topicId);
+      if (topicObj) {
+        pushActivity(
+          topicObj.completed ? "Topic reopened" : "Topic completed",
+          `${topicObj.name} (${activeSyllabus.subjectName})`,
+        );
+      }
       await commitUpdate(updated);
     },
-    [activeSyllabus, commitUpdate],
+    [activeSyllabus, commitUpdate, pushActivity],
   );
 
   const toggleBookmark = useCallback(
@@ -136,9 +154,17 @@ export function SyllabusProvider({ children }: { children: React.ReactNode }) {
               },
         ),
       };
+      const unitObj = activeSyllabus.units.find((u) => u.id === unitId);
+      const topicObj = unitObj?.topics.find((t) => t.id === topicId);
+      if (topicObj) {
+        pushActivity(
+          topicObj.completed ? "Topic reopened" : "Topic completed",
+          `${topicObj.name} (${activeSyllabus.subjectName})`,
+        );
+      }
       await commitUpdate(updated);
     },
-    [activeSyllabus, commitUpdate],
+    [activeSyllabus, commitUpdate, pushActivity],
   );
 
   const updateTopicNotes = useCallback(
@@ -155,9 +181,17 @@ export function SyllabusProvider({ children }: { children: React.ReactNode }) {
               },
         ),
       };
+      const unitObj = activeSyllabus.units.find((u) => u.id === unitId);
+      const topicObj = unitObj?.topics.find((t) => t.id === topicId);
+      if (topicObj) {
+        pushActivity(
+          topicObj.completed ? "Topic reopened" : "Topic completed",
+          `${topicObj.name} (${activeSyllabus.subjectName})`,
+        );
+      }
       await commitUpdate(updated);
     },
-    [activeSyllabus, commitUpdate],
+    [activeSyllabus, commitUpdate, pushActivity],
   );
 
   const addSyllabus = useCallback(
@@ -168,6 +202,7 @@ export function SyllabusProvider({ children }: { children: React.ReactNode }) {
         return next;
       });
       setActiveId(syllabus.id);
+      pushActivity("Syllabus imported", `${syllabus.subjectName} (${syllabus.units.length} units)`);
       if (isSignedIn) {
         setSyncing(true);
         await syncSyllabusToApi(syllabus, userId);
@@ -191,9 +226,17 @@ export function SyllabusProvider({ children }: { children: React.ReactNode }) {
               },
         ),
       };
+      const unitObj = activeSyllabus.units.find((u) => u.id === unitId);
+      const topicObj = unitObj?.topics.find((t) => t.id === topicId);
+      if (topicObj) {
+        pushActivity(
+          topicObj.completed ? "Topic reopened" : "Topic completed",
+          `${topicObj.name} (${activeSyllabus.subjectName})`,
+        );
+      }
       await commitUpdate(updated);
     },
-    [activeSyllabus, commitUpdate],
+    [activeSyllabus, commitUpdate, pushActivity],
   );
 
   const setExamDate = useCallback(
@@ -242,6 +285,21 @@ export function SyllabusProvider({ children }: { children: React.ReactNode }) {
     [activeSyllabus, commitUpdate],
   );
 
+  const deleteSyllabus = useCallback(
+    async (syllabusId: string) => {
+      setSyllabuses((prev) => {
+        const next = prev.filter((s) => s.id !== syllabusId);
+        saveCachedSyllabuses(userId, next);
+        if (activeId === syllabusId) {
+          setActiveId(next[0]?.id ?? null);
+        }
+        return next;
+      });
+      pushActivity("Course removed", "Deleted syllabus from workspace");
+    },
+    [activeId, pushActivity, userId],
+  );
+
   return (
     <SyllabusContext.Provider
       value={{
@@ -260,6 +318,8 @@ export function SyllabusProvider({ children }: { children: React.ReactNode }) {
         updateKeepNote,
         deleteKeepNote,
         addSyllabus,
+        deleteSyllabus,
+        activities,
       }}
     >
       {children}

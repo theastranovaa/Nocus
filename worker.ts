@@ -295,7 +295,7 @@ export default {
           "Access-Control-Allow-Origin": origin,
           "Access-Control-Allow-Credentials": "true",
           "Access-Control-Allow-Methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
-          "Access-Control-Allow-Headers": "Content-Type, Authorization, Cookie",
+          "Access-Control-Allow-Headers": "Content-Type, Authorization, Cookie, Expo-Origin, x-skip-oauth-proxy",
         },
       });
     }

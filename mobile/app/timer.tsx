@@ -2,8 +2,9 @@ import React, { useEffect, useState } from "react";
 import { View, Text, Pressable } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as Haptics from "expo-haptics";
-import { Play, Pause, RotateCcw, Timer as TimerIcon, Flame } from "lucide-react-native";
-import { ObsidianBackdrop } from "../../src/components/ObsidianBackdrop";
+import { useRouter } from "expo-router";
+import { ArrowLeft, Play, Pause, RotateCcw, Timer as TimerIcon, Flame } from "lucide-react-native";
+import { ObsidianBackdrop } from "../src/components/ObsidianBackdrop";
 
 const PRESETS = [
   { label: "Pomodoro", minutes: 25 },
@@ -12,6 +13,7 @@ const PRESETS = [
 ];
 
 export default function FocusTimerScreen() {
+  const router = useRouter();
   const [selectedMinutes, setSelectedMinutes] = useState(25);
   const [secondsLeft, setSecondsLeft] = useState(25 * 60);
   const [running, setRunning] = useState(false);
@@ -50,13 +52,23 @@ export default function FocusTimerScreen() {
     >
       <ObsidianBackdrop />
 
-      <View className="items-center gap-2">
+      <View className="flex-row items-center justify-between">
+        <Pressable
+          onPress={() => router.back()}
+          className="p-2 rounded-xl bg-[#121216] border border-white/15"
+        >
+          <ArrowLeft size={18} color="#E5C17B" />
+        </Pressable>
         <View className="flex-row items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5C17B]/15 border border-[#E5C17B]/35">
           <TimerIcon size={12} color="#E5C17B" />
           <Text className="text-[10px] font-extrabold uppercase tracking-widest text-[#E5C17B]">
             Deep Work Timer
           </Text>
         </View>
+        <View className="w-9" />
+      </View>
+
+      <View className="items-center gap-2">
         <Text className="text-xl font-black text-white">Stay in Flow State</Text>
         {sessionsDone > 0 && (
           <View className="flex-row items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10">

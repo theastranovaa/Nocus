@@ -54,12 +54,12 @@ export function UniversalSearchModal({ visible, onClose }: UniversalSearchModalP
     const pages = [
       { id: "p-dash", title: "Dashboard", subtitle: "Overview, progress & daily focus", path: "/(tabs)" },
       { id: "p-check", title: "Syllabus Checklist", subtitle: "Units, topics, notes & deadlines", path: "/(tabs)/checklist" },
-      { id: "p-notes", title: "Keep Notes", subtitle: "Formulas, mnemonics & study cards", path: "/notes" },
-      { id: "p-timer", title: "Focus Timer", subtitle: "Pomodoro & deep work sessions", path: "/(tabs)/timer" },
-      { id: "p-analytics", title: "Progress Analytics", subtitle: "Unit mastery & completion breakdown", path: "/analytics" },
+      { id: "p-notes", title: "Study Notes", subtitle: "Formulas, mnemonics & study cards", path: "/(tabs)/notes" },
+      { id: "p-timer", title: "Focus Timer", subtitle: "Pomodoro & deep work sessions", path: "/timer" },
+      { id: "p-analytics", title: "Analytics & Progress", subtitle: "Unit mastery & completion breakdown", path: "/(tabs)/analytics" },
       { id: "p-calendar", title: "Study Calendar", subtitle: "Exam countdown & scheduled deadlines", path: "/calendar" },
       { id: "p-bookmarks", title: "Bookmarks", subtitle: "Starred high-priority topics", path: "/bookmarks" },
-      { id: "p-vault", title: "Study Vault", subtitle: "Uploaded PDFs & lecture slides", path: "/(tabs)/vault" },
+      { id: "p-vault", title: "PDF Library", subtitle: "Uploaded PDFs & lecture slides", path: "/vault" },
       { id: "p-settings", title: "Settings & Sync", subtitle: "Account, Better Auth & cloud sync", path: "/(tabs)/settings" },
     ];
 
@@ -106,7 +106,7 @@ export function UniversalSearchModal({ visible, onClose }: UniversalSearchModalP
             icon: "note",
             onPress: () => {
               setActiveSyllabusId(s.id);
-              navigateAndClose("/notes");
+              navigateAndClose("/(tabs)/notes");
             },
           });
         }

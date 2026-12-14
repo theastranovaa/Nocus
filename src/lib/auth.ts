@@ -110,12 +110,33 @@ export function createAuth(options: AuthFactoryOptions) {
     trustedOrigins: [
       "nocus://",
       "exp://",
+      "exp://**",
+      "exps://",
+      "exps://**",
       "http://localhost:3000",
       "http://localhost:5173",
       "http://localhost:8081",
+      "http://127.0.0.1:8081",
       "https://localhost",
+      "https://nocus.theastranovaa.workers.dev",
       ...(options.trustedOrigins || []),
     ],
+    account: {
+      // Required for Expo Go / mobile in-app browser & cross-origin localhost OAuth callbacks
+      // where the state cookie is not shared between fetch() and WebBrowser/Custom Tabs.
+      // Cryptographic state is still verified against the Turso verification table.
+      skipStateCookieCheck: true,
+    },
+    ...(options.baseURL.startsWith("https://")
+      ? {
+          advanced: {
+            defaultCookieAttributes: {
+              sameSite: "none" as const,
+              secure: true,
+            },
+          },
+        }
+      : {}),
     plugins: [
       expo(),
       bearer(),

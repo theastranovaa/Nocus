@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   View,
   Text,
@@ -17,6 +17,7 @@ import { ObsidianBackdrop } from "../../src/components/ObsidianBackdrop";
 
 export default function SignInScreen() {
   const router = useRouter();
+  const { data: sessionData } = authClient.useSession();
   const [mode, setMode] = useState<"sign-in" | "sign-up">("sign-in");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -25,13 +26,23 @@ export default function SignInScreen() {
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (sessionData?.user) {
+      router.replace("/(tabs)");
+    }
+  }, [sessionData?.user, router]);
+
   const onGooglePress = async () => {
     setError(null);
     setGoogleLoading(true);
     try {
+      const callbackURL =
+        Platform.OS === "web" && typeof window !== "undefined"
+          ? window.location.origin
+          : "/(tabs)";
       const res = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/(tabs)",
+        callbackURL,
       });
       if (res?.error) {
         setError(res.error.message || "Google sign-in failed.");

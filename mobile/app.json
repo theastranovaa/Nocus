@@ -14,7 +14,7 @@
     "android": {
       "package": "com.nocus.app",
       "adaptiveIcon": {
-        "backgroundColor": "#080714"
+        "backgroundColor": "#0A0A0C"
       }
     },
     "web": {

@@ -1,10 +1,10 @@
 import React, { useMemo, useState } from "react";
 import { View, Text, ScrollView, Pressable, TextInput, Modal } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
-import { ArrowLeft, Plus, Pin, Trash2, StickyNote, X, Pencil } from "lucide-react-native";
-import { useSyllabuses } from "../src/context/SyllabusContext";
-import { ObsidianBackdrop } from "../src/components/ObsidianBackdrop";
+import { Plus, Pin, Trash2, FileText, Search, X, Pencil } from "lucide-react-native";
+import { useSyllabuses } from "../../src/context/SyllabusContext";
+import { ObsidianBackdrop } from "../../src/components/ObsidianBackdrop";
+import { MobileTopHeader } from "../../src/components/MobileTopHeader";
 
 const NOTE_COLORS: Record<string, { bg: string; border: string }> = {
   default: { bg: "bg-[#121216]/90", border: "border-white/15" },
@@ -16,9 +16,9 @@ const NOTE_COLORS: Record<string, { bg: string; border: string }> = {
 };
 
 export default function KeepNotesScreen() {
-  const router = useRouter();
   const { activeSyllabus, addKeepNote, updateKeepNote, deleteKeepNote } = useSyllabuses();
 
+  const [query, setQuery] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
@@ -27,8 +27,16 @@ export default function KeepNotesScreen() {
 
   const notes = useMemo(() => {
     const list = activeSyllabus?.keepNotes ?? [];
-    return [...list].sort((a, b) => Number(!!b.isPinned) - Number(!!a.isPinned));
-  }, [activeSyllabus]);
+    const q = query.trim().toLowerCase();
+    return [...list]
+      .filter(
+        (n) =>
+          !q ||
+          n.title.toLowerCase().includes(q) ||
+          n.content.toLowerCase().includes(q),
+      )
+      .sort((a, b) => Number(!!b.isPinned) - Number(!!a.isPinned));
+  }, [activeSyllabus, query]);
 
   const openNewModal = () => {
     setEditingId(null);
@@ -76,38 +84,62 @@ export default function KeepNotesScreen() {
       edges={["top"]}
     >
       <ObsidianBackdrop />
+      <MobileTopHeader />
 
-      <View className="px-5 pt-4 pb-3 border-b border-white/10 flex-row items-center justify-between">
-        <View className="flex-row items-center gap-3 flex-1">
-          <Pressable
-            onPress={() => router.back()}
-            className="p-2 rounded-xl bg-[#121216] border border-white/15"
-          >
-            <ArrowLeft size={18} color="#E5C17B" />
-          </Pressable>
-          <View className="flex-1">
-            <Text className="text-lg font-black text-white">Keep Notes</Text>
-            <Text className="text-xs text-white/55" numberOfLines={1}>
-              {activeSyllabus?.subjectName || "No active course"}
-            </Text>
-          </View>
+      <ScrollView
+        className="flex-1"
+        showsVerticalScrollIndicator={false}
+        contentContainerClassName="px-4 pt-4 pb-28 gap-4"
+      >
+        {/* 1. Search keep notes pill (matching screenshot) */}
+        <View
+          className="flex-row items-center rounded-full border border-white/15 px-4 py-2.5 gap-2.5"
+          style={{ backgroundColor: "rgba(22, 22, 28, 0.85)" }}
+        >
+          <Search size={16} color="rgba(255,255,255,0.55)" />
+          <TextInput
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Search keep notes..."
+            placeholderTextColor="rgba(255,255,255,0.45)"
+            className="flex-1 text-white text-sm"
+          />
+          {query.length > 0 && (
+            <Pressable onPress={() => setQuery("")}>
+              <X size={15} color="rgba(255,255,255,0.55)" />
+            </Pressable>
+          )}
         </View>
+
+        {/* 2. Quick Take a Note bar (matching screenshot) */}
         <Pressable
           onPress={openNewModal}
-          className="px-3.5 py-2 rounded-xl bg-[#E5C17B] flex-row items-center gap-1.5"
+          className="flex-row items-center justify-between rounded-2xl border border-white/15 px-4 py-3.5 gap-3"
+          style={{ backgroundColor: "rgba(18, 18, 22, 0.85)" }}
         >
-          <Plus size={15} color="#0A0A0C" />
-          <Text className="text-xs font-extrabold text-[#0A0A0C]">New</Text>
+          <View className="flex-row items-center gap-3 flex-1">
+            <FileText size={16} color="rgba(255,255,255,0.65)" />
+            <Text className="text-sm text-white/50 flex-1" numberOfLines={1}>
+              Take a subject note or copy study formulas...
+            </Text>
+          </View>
+          <Plus size={18} color="rgba(255,255,255,0.75)" />
         </Pressable>
-      </View>
 
-      <ScrollView className="flex-1" contentContainerClassName="px-5 py-4 gap-3 pb-12">
+        {/* 3. Notes List or Empty State Card (exact screenshot match) */}
         {notes.length === 0 ? (
-          <View className="bg-[#121216]/90 border border-white/15 rounded-3xl p-8 items-center gap-2 mt-4">
-            <StickyNote size={30} color="#E5C17B" />
-            <Text className="text-sm font-bold text-white mt-1">No study notes yet</Text>
-            <Text className="text-xs text-white/55 text-center">
-              Save formulas, mnemonics, or exam reminders synced to your course.
+          <View
+            className="rounded-3xl border border-white/10 p-8 items-center gap-3 mt-1"
+            style={{ backgroundColor: "rgba(18, 18, 22, 0.78)" }}
+          >
+            <View className="w-12 h-12 rounded-full bg-white/5 border border-white/10 items-center justify-center">
+              <FileText size={22} color="#FFFFFF" />
+            </View>
+            <Text className="text-base font-bold text-white mt-1">
+              {query.trim() ? "No Matching Notes" : "No Keep Notes Yet"}
+            </Text>
+            <Text className="text-xs text-white/55 text-center leading-5 max-w-[280px]">
+              Add formulas, study logs, key dates, or general syllabus remarks inside Google Keep-style notes above.
             </Text>
           </View>
         ) : (

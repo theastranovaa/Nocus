@@ -7,11 +7,8 @@ const workspaceRoot = path.resolve(projectRoot, "..");
 
 const config = getDefaultConfig(projectRoot);
 
-// Allow importing shared types/utils from the monorepo root
-config.watchFolders = [workspaceRoot];
-config.resolver.nodeModulesPaths = [
-  path.resolve(projectRoot, "node_modules"),
-  path.resolve(workspaceRoot, "node_modules"),
-];
+// Watch only mobile/ and shared src/types.ts folder (avoid crawling root node_modules/dist/.wrangler)
+config.watchFolders = [path.resolve(workspaceRoot, "src")];
+config.resolver.nodeModulesPaths = [path.resolve(projectRoot, "node_modules")];
 
 module.exports = withNativeWind(config, { input: "./global.css" });

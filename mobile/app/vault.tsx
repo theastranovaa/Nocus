@@ -11,10 +11,11 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import * as DocumentPicker from "expo-document-picker";
-import { authClient } from "../../src/lib/auth-client";
+import { authClient } from "../src/lib/auth-client";
 import * as WebBrowser from "expo-web-browser";
 import * as Haptics from "expo-haptics";
 import {
+  ArrowLeft,
   FolderArchive,
   Upload,
   FileText,
@@ -26,6 +27,7 @@ import {
   X,
 } from "lucide-react-native";
 import { MAX_FILE_SIZE_BYTES, MAX_VAULT_FILES, type VaultFile } from "@shared/types";
+import { useRouter } from "expo-router";
 import {
   deleteVaultFilePermanently,
   getVaultDownloadUrl,
@@ -33,12 +35,13 @@ import {
   requestVaultUploadUrl,
   saveVaultFileMetadata,
   toggleVaultFileTrash,
-} from "../../src/lib/vaultApi";
-import { ObsidianBackdrop } from "../../src/components/ObsidianBackdrop";
+} from "../src/lib/vaultApi";
+import { ObsidianBackdrop } from "../src/components/ObsidianBackdrop";
 
 const FOLDERS = ["All", "General", "Lectures", "Assignments", "Notes", "Exams", "Trash"] as const;
 
 export default function VaultScreen() {
+  const router = useRouter();
   const { data: sessionData } = authClient.useSession();
   const userId = sessionData?.user?.id ?? "";
 
@@ -197,11 +200,19 @@ export default function VaultScreen() {
 
       <View className="px-5 pt-4 pb-3 border-b border-white/10 gap-3">
         <View className="flex-row items-center justify-between">
-          <View>
-            <Text className="text-xl font-black text-white tracking-tight">Study Vault</Text>
-            <Text className="text-xs text-white/55 mt-0.5">
-              {activeCount}/{MAX_VAULT_FILES} documents · 5 MB max each
-            </Text>
+          <View className="flex-row items-center gap-3 flex-1">
+            <Pressable
+              onPress={() => router.back()}
+              className="p-2 rounded-xl bg-[#121216] border border-white/15"
+            >
+              <ArrowLeft size={18} color="#E5C17B" />
+            </Pressable>
+            <View className="flex-1">
+              <Text className="text-xl font-black text-white tracking-tight">PDF Library</Text>
+              <Text className="text-xs text-white/55 mt-0.5">
+                {activeCount}/{MAX_VAULT_FILES} documents · 5 MB max each
+              </Text>
+            </View>
           </View>
           <Pressable
             onPress={handleUpload}
